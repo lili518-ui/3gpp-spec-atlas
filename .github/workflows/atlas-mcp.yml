@@ -2,9 +2,9 @@ name: Atlas MCP
 
 on:
   push:
-    paths: ["index.html", "mcp/**", ".github/workflows/atlas-mcp.yml"]
+    paths: ["index.html", "mcp/**", "Dockerfile", ".dockerignore", ".github/workflows/atlas-mcp.yml"]
   pull_request:
-    paths: ["index.html", "mcp/**", ".github/workflows/atlas-mcp.yml"]
+    paths: ["index.html", "mcp/**", "Dockerfile", ".dockerignore", ".github/workflows/atlas-mcp.yml"]
   workflow_dispatch:
 
 permissions:
@@ -68,3 +68,52 @@ jobs:
 
           asyncio.run(main())
           EOF
+
+  container:
+    # Builds the same image Cloud Run deploys and checks it serves MCP over HTTP.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the image
+        run: |
+          docker build -t atlas-mcp:ci .
+          docker images atlas-mcp:ci --format 'image size: {{.Size}}'
+
+      - name: Run it as Cloud Run would (PORT set by the platform)
+        run: |
+          docker run -d --name atlas -e PORT=9090 -p 9090:9090 atlas-mcp:ci
+          for i in $(seq 1 30); do curl -fs localhost:9090/healthz && break; sleep 1; done
+          curl -fs localhost:9090/ && echo
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: MCP calls over streamable HTTP
+        run: |
+          pip install "mcp==2.3.0"
+          python - <<'EOF'
+          import asyncio
+          from mcp.client.session import ClientSession
+          from mcp.client.streamable_http import streamable_http_client
+
+          async def main():
+              async with streamable_http_client("http://localhost:9090/mcp") as st:
+                  async with ClientSession(st[0], st[1]) as s:
+                      await s.initialize()
+                      tools = await s.list_tools()
+                      assert len(tools.tools) == 11, [t.name for t in tools.tools]
+                      r = await s.call_tool("atlas_lookup_protocol", {"protocol": "auto", "object": "UL_CCCH / RRC Setup Req"})
+                      assert r.structured_content["results"][0]["clause"] == "6.2.2", r
+                      r = await s.call_tool("atlas_where_defined", {"entity": "IMSI 302720123456789"})
+                      assert r.structured_content["error"]["code"] == "identifier_refused", r
+                      print("container OK")
+
+          asyncio.run(main())
+          EOF
+
+      - name: Container logs
+        if: always()
+        run: docker logs atlas 2>&1 | tail -50
