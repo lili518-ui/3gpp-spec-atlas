@@ -32,7 +32,7 @@ def server(atlas):  # noqa: ARG001 - skips with the atlas fixture when the datab
     base = f"http://127.0.0.1:{port}"
     for _ in range(100):
         try:
-            urllib.request.urlopen(base + "/healthz", timeout=1)
+            urllib.request.urlopen(base + "/health", timeout=1)
             break
         except OSError:
             time.sleep(0.1)
@@ -45,7 +45,7 @@ def server(atlas):  # noqa: ARG001 - skips with the atlas fixture when the datab
 
 
 def test_info_and_health(server):
-    assert urllib.request.urlopen(server + "/healthz").read() == b"ok"
+    assert urllib.request.urlopen(server + "/health").read() == b"ok"
     info = json.loads(urllib.request.urlopen(server + "/").read())
     assert info["mcp_endpoint"] == "/mcp" and info["tools"] == 11 and info["default_release"] == 17
 

@@ -2,7 +2,7 @@
 
 Local (stdio):  atlas-mcp                      register: claude mcp add atlas -- atlas-mcp
 Remote (HTTP):  atlas-mcp --http [--port N]    serves POST /mcp (stateless, JSON responses),
-                GET / (service info) and GET /healthz; PORT from the environment wins (Cloud Run).
+                GET / (service info) and GET /health; PORT from the environment wins (Cloud Run).
 """
 
 from __future__ import annotations
@@ -146,8 +146,9 @@ async def info(request):  # noqa: ARG001 - Starlette signature
                          "note": "Locations and citations only; no specification text is returned."})
 
 
-@server.custom_route("/healthz", methods=["GET"])
-async def healthz(request):  # noqa: ARG001
+# Not /healthz: Cloud Run reserves URL paths ending in "z" and answers them with its own 404.
+@server.custom_route("/health", methods=["GET"])
+async def health(request):  # noqa: ARG001
     from starlette.responses import PlainTextResponse
 
     return PlainTextResponse("ok")

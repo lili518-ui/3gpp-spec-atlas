@@ -57,7 +57,7 @@ uploads everything from the tagged code.
 ## Remote server (Cloud Run)
 
 `atlas-mcp --http` serves the same eleven tools over streamable HTTP (stateless, JSON responses)
-at `POST /mcp`, plus `GET /` (service info) and `GET /healthz`; the `PORT` environment variable
+at `POST /mcp`, plus `GET /` (service info) and `GET /health`; the `PORT` environment variable
 sets the port. The repository root has a `Dockerfile` that builds the database from `index.html`
 and validates it inside the image build, and `deploy/cloudrun.sh` deploys it to Cloud Run:
 

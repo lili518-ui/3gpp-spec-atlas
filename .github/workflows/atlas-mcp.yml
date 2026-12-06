@@ -84,7 +84,7 @@ jobs:
       - name: Run it as Cloud Run would (PORT set by the platform)
         run: |
           docker run -d --name atlas -e PORT=9090 -p 9090:9090 atlas-mcp:ci
-          for i in $(seq 1 30); do curl -fs localhost:9090/healthz && break; sleep 1; done
+          for i in $(seq 1 30); do curl -fs localhost:9090/health && break; sleep 1; done
           curl -fs localhost:9090/ && echo
 
       - uses: actions/setup-python@v5
