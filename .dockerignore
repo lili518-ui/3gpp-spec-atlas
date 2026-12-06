@@ -1,0 +1,8 @@
+# Only what the image needs: the page (data source) and the server code.
+*
+!index.html
+!mcp/atlas_core/**
+!mcp/atlas_mcp/**
+!mcp/lexicon/**
+!mcp/routes/**
+**/__pycache__

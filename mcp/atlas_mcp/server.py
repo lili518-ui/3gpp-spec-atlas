@@ -1,11 +1,15 @@
-"""Atlas MCP server (stdio): eleven read-only tools over the 3GPP Spec Atlas.
+"""Atlas MCP server: eleven read-only tools over the 3GPP Spec Atlas, over stdio or streamable HTTP.
 
-Run:      python -m atlas_mcp.server
-Register: claude mcp add atlas -- python -m atlas_mcp.server   (from the mcp/ folder)
+Local (stdio):  atlas-mcp                      register: claude mcp add atlas -- atlas-mcp
+Remote (HTTP):  atlas-mcp --http [--port N]    serves POST /mcp (stateless, JSON responses),
+                GET / (service info) and GET /healthz; PORT from the environment wins (Cloud Run).
 """
 
 from __future__ import annotations
 
+import argparse
+import functools
+import os
 import threading
 from typing import Any
 
@@ -25,10 +29,23 @@ INSTRUCTIONS = (
 
 atlas = Atlas()
 server = MCPServer("atlas", title="3GPP Spec Atlas", instructions=INSTRUCTIONS, version=atlas.version)
+_lock = threading.Lock()
+
+
+def _serial(fn):
+    """Run tool bodies one at a time: they share one read-only SQLite connection and small caches."""
+    @functools.wraps(fn)
+    def wrap(*a, **k):
+        with _lock:
+            return fn(*a, **k)
+    return wrap
+
+
 RO = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 
 
 @server.tool(annotations=RO)
+@_serial
 def atlas_resolve(term: str) -> dict[str, Any]:
     """Identify what a name refers to: network function (AMF), interface (N2), spec (24.501),
     abbreviation (NSSAI) or protocol object (Registration reject). Returns ranked, typed candidates."""
@@ -36,6 +53,7 @@ def atlas_resolve(term: str) -> dict[str, Any]:
 
 
 @server.tool(annotations=RO)
+@_serial
 def atlas_where_defined(entity: str, release: int | None = None) -> dict[str, Any]:
     """The clause that defines a network function, interface, spec or protocol object in one release,
     with a release-exact citation and its status in the other releases."""
@@ -43,6 +61,7 @@ def atlas_where_defined(entity: str, release: int | None = None) -> dict[str, An
 
 
 @server.tool(annotations=RO)
+@_serial
 def atlas_spec(ts: str) -> dict[str, Any]:
     """Catalogue entry for one spec (for example 38.331): title, working group, stage, and for each
     release the version, date, page count, PDF link and a spec-level citation."""
@@ -50,6 +69,7 @@ def atlas_spec(ts: str) -> dict[str, Any]:
 
 
 @server.tool(annotations=RO)
+@_serial
 def atlas_search_clauses(query: str, release: int | None = None, series: str | None = None,
                          specs: list[str] | None = None, limit: int = 10) -> dict[str, Any]:
     """Find clauses by title words, then by words in clause text (332 specs indexed). Optional filters:
@@ -58,6 +78,7 @@ def atlas_search_clauses(query: str, release: int | None = None, series: str | N
 
 
 @server.tool(annotations=RO)
+@_serial
 def atlas_lookup_protocol(protocol: str, object: str, release: int | None = None,  # noqa: A002
                           kind: str | None = None) -> dict[str, Any]:
     """The defining clause of a protocol object. protocol: NR-RRC, LTE-RRC, 5GS-NAS, EPS-NAS, NGAP, S1AP,
@@ -68,6 +89,7 @@ def atlas_lookup_protocol(protocol: str, object: str, release: int | None = None
 
 
 @server.tool(annotations=RO)
+@_serial
 def atlas_toc(ts: str, release: int | None = None, prefix: str | None = None, depth: int | None = None) -> dict[str, Any]:
     """Clause tree of one spec in one release with page numbers, optionally limited to a clause prefix
     (for example '8.2.9') and a depth below it. At most 200 nodes per call."""
@@ -75,6 +97,7 @@ def atlas_toc(ts: str, release: int | None = None, prefix: str | None = None, de
 
 
 @server.tool(annotations=RO)
+@_serial
 def atlas_interface(name: str, release: int | None = None) -> dict[str, Any]:
     """A reference point or interface (N2, S1-MME, NR-Uu): endpoints, plane, protocol stack with the
     spec of each layer, and its defining clause."""
@@ -82,6 +105,7 @@ def atlas_interface(name: str, release: int | None = None) -> dict[str, Any]:
 
 
 @server.tool(annotations=RO)
+@_serial
 def atlas_function(name: str, release: int | None = None) -> dict[str, Any]:
     """A network function (AMF, NSSF, MME): domain, service name, interfaces and peers, specs and its
     defining clause."""
@@ -89,6 +113,7 @@ def atlas_function(name: str, release: int | None = None) -> dict[str, Any]:
 
 
 @server.tool(annotations=RO)
+@_serial
 def atlas_refs(ts: str, release: int | None = None, direction: str = "out") -> dict[str, Any]:
     """Normative references of a spec in one release: direction 'out' lists specs it cites,
     'in' lists specs that cite it."""
@@ -96,6 +121,7 @@ def atlas_refs(ts: str, release: int | None = None, direction: str = "out") -> d
 
 
 @server.tool(annotations=RO)
+@_serial
 def atlas_diff(ts: str, from_release: int, to_release: int) -> dict[str, Any]:
     """Clauses added, removed, moved, retitled or made void in a spec between two releases
     (the same algorithm as the Atlas page)."""
@@ -103,20 +129,50 @@ def atlas_diff(ts: str, from_release: int, to_release: int) -> dict[str, Any]:
 
 
 @server.tool(annotations=RO)
+@_serial
 def atlas_reading_route(topic: str, release: int | None = None) -> dict[str, Any]:
     """An ordered reading list for a topic, from architecture to protocols to tests. Topics:
     RedCap, Network slicing, VoNR, NTN, eDRX and PSM."""
     return atlas.reading_route(topic, release)
 
 
+@server.custom_route("/", methods=["GET"])
+async def info(request):  # noqa: ARG001 - Starlette signature
+    from starlette.responses import JSONResponse
+
+    return JSONResponse({"service": "3GPP Spec Atlas MCP", "version": atlas.version, "snapshot": atlas.snapshot,
+                         "profile": atlas.profile, "mcp_endpoint": "/mcp", "transport": "streamable-http",
+                         "tools": 11, "default_release": DEFAULT_RELEASE,
+                         "note": "Locations and citations only; no specification text is returned."})
+
+
+@server.custom_route("/healthz", methods=["GET"])
+async def healthz(request):  # noqa: ARG001
+    from starlette.responses import PlainTextResponse
+
+    return PlainTextResponse("ok")
+
+
 def main() -> None:
+    ap = argparse.ArgumentParser(description="3GPP Spec Atlas MCP server")
+    ap.add_argument("--http", action="store_true", help="serve streamable HTTP instead of stdio")
+    ap.add_argument("--host", default="0.0.0.0")
+    ap.add_argument("--port", type=int, default=8080)
+    args = ap.parse_args()
+
     # Build the default release's title and protocol indexes in the background so first calls are fast.
     def warm() -> None:
-        atlas._title_index(DEFAULT_RELEASE)
-        atlas.lookup_protocol("auto", "warm-up", DEFAULT_RELEASE)
+        with _lock:
+            atlas._title_index(DEFAULT_RELEASE)
+            atlas.lookup_protocol("auto", "warm-up", DEFAULT_RELEASE)
 
     threading.Thread(target=warm, daemon=True).start()
-    server.run("stdio")
+    if not args.http:
+        server.run("stdio")
+        return
+    port = int(os.environ.get("PORT", args.port))
+    # Stateless JSON mode: any instance can answer any request, which suits scale-to-zero hosting.
+    server.run("streamable-http", host=args.host, port=port, stateless_http=True, json_response=True)
 
 
 if __name__ == "__main__":

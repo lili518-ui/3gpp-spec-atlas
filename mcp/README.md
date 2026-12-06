@@ -54,6 +54,24 @@ To publish one: add `release-notes/<version>.md`, then run the "Atlas MCP releas
 the Actions tab with that version (or push the tag `atlas-mcp-v<version>`); it builds, checks and
 uploads everything from the tagged code.
 
+## Remote server (Cloud Run)
+
+`atlas-mcp --http` serves the same eleven tools over streamable HTTP (stateless, JSON responses)
+at `POST /mcp`, plus `GET /` (service info) and `GET /healthz`; the `PORT` environment variable
+sets the port. The repository root has a `Dockerfile` that builds the database from `index.html`
+and validates it inside the image build, and `deploy/cloudrun.sh` deploys it to Cloud Run:
+
+```bash
+gcloud auth login
+gcloud config set project YOUR_PROJECT_ID
+bash deploy/cloudrun.sh
+claude mcp add -s user --transport http atlas-cloud https://YOUR-SERVICE-URL/mcp
+```
+
+The service is public and read-only, scales to zero when idle and is capped at 2 instances, so
+cost stays bounded; light use fits Cloud Run's free tier. CI builds the same image and tests it
+over HTTP on every change.
+
 ## Tools
 
 Every tool returns the same envelope:

@@ -1,0 +1,12 @@
+# Files uploaded by `gcloud run deploy --source .`: only what the Dockerfile uses.
+.git
+.gitignore
+.github
+deploy
+mcp/tests
+mcp/eval
+mcp/release-notes
+mcp/dist
+mcp/.venv
+**/__pycache__
+*.egg-info
