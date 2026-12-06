@@ -5,9 +5,11 @@
 #   bash deploy/cloudrun.sh
 # Optional overrides: PROJECT=my-project REGION=us-east1 SERVICE=atlas-mcp bash deploy/cloudrun.sh
 #
-# What it does: enables the three APIs it needs, builds the image with Cloud Build from the
+# What it does: enables the APIs it needs, creates two dedicated service accounts (one that
+# builds, one the service runs as, with no roles), builds the image with Cloud Build from the
 # Dockerfile (the database is built from index.html and validated inside the build), deploys it
 # with hard cost caps, keeps only the two newest images, and checks the live service.
+# It does not rely on the Compute Engine default service account, which new projects may not have.
 set -euo pipefail
 
 command -v gcloud >/dev/null || { echo "gcloud is not installed: see the README section 'Deploy to Cloud Run'."; exit 1; }
@@ -23,9 +25,25 @@ ACCOUNT="$(gcloud config get-value account 2>/dev/null)"
 
 echo "Project $PROJECT, region $REGION, service $SERVICE, account $ACCOUNT"
 
-echo "== Enabling Cloud Run, Cloud Build and Artifact Registry (no-op if already on)"
+echo "== Enabling Cloud Run, Cloud Build, Artifact Registry and IAM (no-op if already on)"
 gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com \
-  --project "$PROJECT"
+  iam.googleapis.com --project "$PROJECT"
+
+echo "== Service accounts: atlas-builder (builds the image), atlas-runtime (runs it, no roles)"
+BUILD_SA="atlas-builder@${PROJECT}.iam.gserviceaccount.com"
+RUN_SA="atlas-runtime@${PROJECT}.iam.gserviceaccount.com"
+CREATED=0
+for name in atlas-builder atlas-runtime; do
+  if ! gcloud iam service-accounts describe "${name}@${PROJECT}.iam.gserviceaccount.com" --project "$PROJECT" >/dev/null 2>&1; then
+    gcloud iam service-accounts create "$name" --project "$PROJECT" --display-name "Atlas MCP ${name#atlas-}"
+    CREATED=1
+  fi
+done
+for role in roles/run.builder roles/serviceusage.serviceUsageConsumer; do
+  gcloud projects add-iam-policy-binding "$PROJECT" --member "serviceAccount:${BUILD_SA}" --role "$role" \
+    --condition None --quiet >/dev/null
+done
+if [ "$CREATED" = 1 ]; then echo "   waiting 60 s for the new accounts to propagate"; sleep 60; fi
 
 echo "== Building and deploying (Cloud Build, about 3 to 5 minutes)"
 # Cost caps: scale to zero when idle, at most 2 instances, 20 requests per instance, 60 s per request.
@@ -43,6 +61,8 @@ gcloud run deploy "$SERVICE" \
   --timeout 60 \
   --cpu-boost \
   --labels app=atlas-mcp \
+  --build-service-account "projects/${PROJECT}/serviceAccounts/${BUILD_SA}" \
+  --service-account "$RUN_SA" \
   --quiet
 
 echo "== Keeping only the two newest images (Artifact Registry stores 0.5 GB free)"
