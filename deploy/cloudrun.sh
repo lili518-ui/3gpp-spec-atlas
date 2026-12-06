@@ -80,7 +80,7 @@ rm -f "$POLICY"
 
 URL="$(gcloud run services describe "$SERVICE" --project "$PROJECT" --region "$REGION" --format 'value(status.url)')"
 echo "== Checking $URL"
-curl -fsS "$URL/healthz" && echo
+curl -fsS "$URL/health" && echo
 curl -fsS "$URL/" && echo
 
 cat <<EOF
