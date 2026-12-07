@@ -78,7 +78,12 @@ gcloud artifacts repositories set-cleanup-policies cloud-run-source-deploy \
   || echo "   (could not set the cleanup policy; old images can be deleted by hand in Artifact Registry)"
 rm -f "$POLICY"
 
-URL="$(gcloud run services describe "$SERVICE" --project "$PROJECT" --region "$REGION" --format 'value(status.url)')"
+# Prefer the deterministic URL (service-projectnumber.region.run.app); fall back to status.url.
+NUMBER="$(gcloud projects describe "$PROJECT" --format 'value(projectNumber)' 2>/dev/null || true)"
+URL="https://${SERVICE}-${NUMBER}.${REGION}.run.app"
+if [ -z "$NUMBER" ] || ! curl -fsS -o /dev/null "$URL/health"; then
+  URL="$(gcloud run services describe "$SERVICE" --project "$PROJECT" --region "$REGION" --format 'value(status.url)')"
+fi
 echo "== Checking $URL"
 curl -fsS "$URL/health" && echo
 curl -fsS "$URL/" && echo
