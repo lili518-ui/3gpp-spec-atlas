@@ -79,6 +79,19 @@ def test_where_defined_by_expansion(atlas):
     assert r["entity"] == "SMSF" and r["clause"] == "6.2.13"
 
 
+def test_where_defined_accepts_resolve_candidate_id(atlas):
+    # 'S-NSSAI' is ambiguous across protocols; each candidate id must resolve on its own.
+    r = _ok(atlas.where_defined("S-NSSAI", 17))
+    assert r["status"] == "ambiguous"
+    ids = {c["id"] for c in r["candidates"] if c["type"] == "protocol_object"}
+    assert {"5GS-NAS:S-NSSAI", "NGAP:S-NSSAI"} <= ids
+    r = _ok(atlas.where_defined("5GS-NAS:S-NSSAI", 17))["results"][0]
+    assert (r["ts"], r["clause"]) == ("24.501", "9.11.2.8")
+    r = _ok(atlas.where_defined("NGAP:S-NSSAI", 17))["results"][0]
+    assert (r["ts"], r["clause"]) == ("38.413", "9.3.1.24")
+    assert _ok(atlas.where_defined("nosuchproto:S-NSSAI", 17))["status"] != "error"
+
+
 def test_resolve_types(atlas):
     types = [c["type"] for c in _ok(atlas.resolve("AMF"))["results"]]
     assert types[0] == "network_function" and "term" in types

@@ -265,6 +265,18 @@ class Atlas:
             self._guard(term)
         except AtlasError as e:
             return self._error(e)
+        # A protocol_object candidate id ('5GS-NAS:S-NSSAI') resolves within that protocol only.
+        m = re.fullmatch(r"\s*([A-Za-z0-9 _-]+?)\s*:\s*(\S.*?)\s*", term)
+        pkey = lx.protocol_key(m.group(1)) if m else None
+        if pkey:
+            lex = self.lookup_protocol(pkey, m.group(2))
+            cands = [{"type": "protocol_object", "id": f"{r['protocol']}:{r['name']}", "label": r["name"],
+                      "protocol": r["protocol"], "object_kind": r["object_kind"], "score": round(90 * r.get("match", 0), 1)}
+                     for r in lex.get("results", []) + lex.get("candidates", []) if r.get("match", 0) >= 0.85]
+            cands.sort(key=lambda c: (-c["score"], c["id"]))
+            if not cands:
+                return self._envelope("not_found", [])
+            return self._envelope("ambiguous" if lex.get("status") == "ambiguous" else "ok", cands[:10])
         vs = self._variants(term)
         ql = term.strip().lower()
         allv = lambda x: any(all(has_tok(x, t) for t in v) for v in vs)  # noqa: E731
