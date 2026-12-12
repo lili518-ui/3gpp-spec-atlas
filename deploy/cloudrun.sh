@@ -23,7 +23,13 @@ SERVICE="${SERVICE:-atlas-mcp}"
 ACCOUNT="$(gcloud config get-value account 2>/dev/null)"
 [ -n "$ACCOUNT" ] || { echo "Not signed in: run  gcloud auth login"; exit 1; }
 
-echo "Project $PROJECT, region $REGION, service $SERVICE, account $ACCOUNT"
+# The commit being deployed, shown on the service's info page (GET /) so anyone can check what runs.
+COMMIT="$(git rev-parse --short HEAD 2>/dev/null || echo unknown)"
+if [ "$COMMIT" != unknown ] && [ -n "$(git status --porcelain --untracked-files=no 2>/dev/null)" ]; then
+  COMMIT="${COMMIT}-dirty"
+fi
+
+echo "Project $PROJECT, region $REGION, service $SERVICE, account $ACCOUNT, commit $COMMIT"
 
 echo "== Enabling Cloud Run, Cloud Build, Artifact Registry and IAM (no-op if already on)"
 gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com \
@@ -61,6 +67,7 @@ gcloud run deploy "$SERVICE" \
   --timeout 60 \
   --cpu-boost \
   --labels app=atlas-mcp \
+  --set-env-vars "ATLAS_COMMIT=${COMMIT}" \
   --build-service-account "projects/${PROJECT}/serviceAccounts/${BUILD_SA}" \
   --service-account "$RUN_SA" \
   --quiet
@@ -86,7 +93,11 @@ if [ -z "$NUMBER" ] || ! curl -fsS -o /dev/null "$URL/health"; then
 fi
 echo "== Checking $URL"
 curl -fsS "$URL/health" && echo
-curl -fsS "$URL/" && echo
+INFO="$(curl -fsS "$URL/")" && echo "$INFO"
+case "$INFO" in
+  *"\"commit\": \"${COMMIT}\""*|*"\"commit\":\"${COMMIT}\""*) echo "Live service runs commit ${COMMIT}." ;;
+  *) echo "WARNING: the info page does not show commit ${COMMIT} yet; check again in a minute." ;;
+esac
 
 cat <<EOF
 

@@ -17,6 +17,7 @@ from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 
 from atlas_core.atlas import DEFAULT_RELEASE, Atlas
+from atlas_mcp import __version__
 
 INSTRUCTIONS = (
     "Release-exact locations in 3GPP specifications (Rel-15 to Rel-19) from the 3GPP Spec Atlas. "
@@ -141,6 +142,7 @@ async def info(request):  # noqa: ARG001 - Starlette signature
     from starlette.responses import JSONResponse
 
     return JSONResponse({"service": "3GPP Spec Atlas MCP", "version": atlas.version, "snapshot": atlas.snapshot,
+                         "server_version": __version__, "commit": os.environ.get("ATLAS_COMMIT", "unknown"),
                          "profile": atlas.profile, "mcp_endpoint": "/mcp", "transport": "streamable-http",
                          "tools": 11, "default_release": DEFAULT_RELEASE,
                          "note": "Locations and citations only; no specification text is returned."})

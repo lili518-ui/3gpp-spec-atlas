@@ -70,7 +70,37 @@ claude mcp add -s user --transport http atlas-cloud https://YOUR-SERVICE-URL/mcp
 
 The service is public and read-only, scales to zero when idle and is capped at 2 instances, so
 cost stays bounded; light use fits Cloud Run's free tier. CI builds the same image and tests it
-over HTTP on every change.
+over HTTP on every change. `GET /` shows the server version and the deployed commit, so anyone
+can check which code is live.
+
+### Connecting a client to the hosted server
+
+The hosted endpoint is `https://atlas-mcp-705498442363.us-central1.run.app/mcp` (streamable HTTP,
+no authentication).
+
+Claude Code:
+
+```bash
+claude mcp add -s user --transport http atlas-cloud https://atlas-mcp-705498442363.us-central1.run.app/mcp
+```
+
+Codex (CLI, IDE extension and desktop app share `~/.codex/config.toml`):
+
+```bash
+codex mcp add atlas-cloud --url https://atlas-mcp-705498442363.us-central1.run.app/mcp
+```
+
+Cursor (`~/.cursor/mcp.json`, or `.cursor/mcp.json` in a project):
+
+```json
+{
+  "mcpServers": {
+    "atlas-cloud": { "url": "https://atlas-mcp-705498442363.us-central1.run.app/mcp" }
+  }
+}
+```
+
+Then check the server shows as connected (`/mcp` in Claude Code and Codex) with 11 tools.
 
 ## Tools
 
