@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>3GPP Spec Atlas · film</title>
+<style>
+:root {
+  --bg: #05080f; --ink: #e9eef8; --ink-2: #c3cce0; --muted: #8592ab; --line: #222e48;
+  --accent: #6ea8fe; --hi: #9cc3ff; --teal: #2dd4bf; --amber: #fbbf24; --green: #4ade80; --violet: #a78bfa; --pink: #f472b6;
+  --head: Bahnschrift, "Segoe UI Variable Display", "Segoe UI", sans-serif;
+  --mono: "Cascadia Mono", "Cascadia Code", Consolas, monospace;
+  --sans: "Segoe UI Variable Text", "Segoe UI", sans-serif;
+}
+html, body { margin: 0; background: #000; }
+#stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); color: var(--ink); font-family: var(--sans); }
+.layer { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+[hidden] { display: none !important; }
+
+/* The atlas footage: a card that flies in, then fills the frame; the camera moves inside it. */
+#card { transform-origin: 50% 50%; }
+#screen { position: absolute; inset: 0; overflow: hidden; background: #0a0f1c; }
+#screen img { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+#cardEdge { position: absolute; inset: 0; border: 2px solid rgba(110, 168, 254, .32); pointer-events: none; }
+
+/* Spotlight, bands and callouts drawn over the footage. */
+#spot path { fill: rgba(3, 6, 12, .66); fill-rule: evenodd; }
+#spot .ring { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+#spot .glow { fill: none; stroke: rgba(110, 168, 254, .35); stroke-width: 10; filter: blur(6px); }
+#spot .band { fill: rgba(110, 168, 254, .16); stroke: rgba(110, 168, 254, .55); stroke-width: 1.5; }
+.tag { position: absolute; display: flex; align-items: center; gap: 10px; padding: 9px 16px; border-radius: 12px; background: rgba(8, 13, 26, .94);
+  border: 1.5px solid var(--accent); font: 600 24px var(--mono); color: var(--ink); white-space: nowrap; box-shadow: 0 10px 40px rgba(0, 0, 0, .5); }
+.tag small { font: 500 18px var(--mono); color: var(--hi); }
+.lead { position: absolute; height: 2px; background: var(--accent); transform-origin: 0 50%; }
+.dot { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 6px rgba(110, 168, 254, .25); }
+
+/* Captions */
+#scrim { background: linear-gradient(to top, rgba(3, 6, 12, .92) 0%, rgba(3, 6, 12, .7) 17%, rgba(3, 6, 12, 0) 40%); }
+#caption { position: absolute; left: 118px; bottom: 96px; width: 1500px; }
+/* Over a shot whose subject sits low in the frame, the caption moves to the top. */
+#caption.top { top: 84px; bottom: auto; }
+#scrim.top { transform: scaleY(-1); }
+#caption .kicker { display: flex; align-items: center; gap: 14px; font: 600 21px var(--head); letter-spacing: .26em; color: var(--accent); text-transform: uppercase; }
+#caption .kicker::before { content: ""; width: 34px; height: 3px; border-radius: 2px; background: var(--accent); }
+#caption .head { margin-top: 14px; font: 600 60px/1.08 var(--head); letter-spacing: -.005em; color: #fff; text-shadow: 0 2px 30px rgba(0, 0, 0, .6); }
+#caption .head span { display: inline-block; white-space: pre; }
+#caption .detail { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font: 500 27px var(--mono); color: var(--hi); }
+#caption .detail .chip { padding: 6px 14px; border-radius: 10px; border: 1.5px solid rgba(110, 168, 254, .55); background: rgba(110, 168, 254, .1); color: #fff; }
+#caption .detail .chip.last { background: var(--accent); border-color: var(--accent); color: #06101f; }
+#caption .detail .sep { color: var(--muted); }
+
+/* Big centred type for the opening, the title and the end */
+.big { position: absolute; left: 0; width: 1920px; text-align: center; }
+#line1 { top: 470px; font: 600 74px var(--head); color: #fff; letter-spacing: -.01em; }
+#line1 b { color: var(--accent); font-weight: 600; }
+#ask1 { top: 392px; font: 400 40px var(--head); color: var(--muted); letter-spacing: .02em; }
+#ask2 { top: 470px; font: 600 96px var(--head); color: #fff; letter-spacing: -.015em; }
+#ask2 .caret { display: inline-block; width: 6px; height: 88px; margin-left: 10px; vertical-align: -10px; background: var(--accent); }
+#counters { position: absolute; left: 0; top: 380px; width: 1920px; display: flex; justify-content: center; gap: 150px; }
+.counter { text-align: center; min-width: 360px; }
+.counter b { display: block; font: 600 150px/1 var(--head); color: #fff; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.counter span { display: block; margin-top: 22px; font: 600 23px var(--mono); letter-spacing: .2em; color: var(--hi); text-transform: uppercase; }
+.counter i { display: block; margin: 0 auto 26px; width: 64px; height: 4px; border-radius: 2px; background: var(--accent); }
+
+#title { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+#logo { position: absolute; overflow: visible; }
+#logo .bg { fill: var(--accent); }
+#logo .bus { stroke: #fff; stroke-width: 2; stroke-linecap: round; }
+#logo .stub { stroke: #fff; stroke-width: 1.4; stroke-linecap: round; }
+#logo .node { fill: #fff; }
+#logo .pulse { fill: #fff; filter: drop-shadow(0 0 1.2px #fff); }
+#wordmark { position: absolute; font: 600 128px/1 var(--head); color: #fff; letter-spacing: -.01em; white-space: pre; }
+#wordmark span { display: inline-block; }
+#tagline { position: absolute; font: 400 48px var(--head); color: #dfe7f5; letter-spacing: .01em; white-space: nowrap; }
+.big, #wordmark, #tagline { text-shadow: 0 4px 40px rgba(0, 0, 0, .65); }
+#tagline em { font-style: normal; font-weight: 600; color: var(--hi); }
+#metaline { position: absolute; font: 500 23px var(--mono); color: var(--muted); letter-spacing: .08em; white-space: nowrap; }
+
+/* PDF viewer */
+#pdf { position: absolute; left: 230px; top: 64px; width: 1460px; height: 952px; border-radius: 18px; overflow: hidden; background: #3b4048;
+  box-shadow: 0 40px 120px rgba(0, 0, 0, .65), 0 0 0 1.5px rgba(110, 168, 254, .35); transform-origin: 50% 50%; }
+#pdf .bar { position: absolute; left: 0; top: 0; right: 0; height: 60px; display: flex; align-items: center; gap: 24px; padding: 0 26px; background: #25282d;
+  font: 500 21px var(--sans); color: #e8eaed; }
+#pdf .bar .file { flex: 1; }
+#pdf .bar .pg { font: 600 21px var(--mono); padding: 5px 14px; border-radius: 8px; background: #3b4048; }
+#pdf .bar .url { font: 400 17px var(--mono); color: #9aa0a6; }
+#pdf .body { position: absolute; left: 0; top: 60px; right: 0; bottom: 0; overflow: hidden; }
+#pdf .page { position: absolute; transform-origin: 0 0; box-shadow: 0 6px 30px rgba(0, 0, 0, .45); }
+#pdf .page img { display: block; width: 100%; height: 100%; }
+#pdf .mark { position: absolute; background: rgba(110, 168, 254, .28); border-bottom: 3px solid var(--accent); }
+
+/* Montage rows of "item → clause → page" */
+#rows { position: absolute; left: 0; top: 150px; width: 1920px; }
+.row { position: absolute; left: 330px; display: flex; align-items: center; gap: 22px; font: 600 34px var(--mono); }
+.row .id { min-width: 190px; padding: 10px 20px; border-radius: 12px; background: rgba(110, 168, 254, .12); border: 1.5px solid rgba(110, 168, 254, .5); color: #fff; text-align: center; }
+.row .ar { color: var(--accent); font-weight: 400; }
+.row .cl { color: var(--ink-2); font-weight: 500; }
+.row .cl b { color: #fff; font-weight: 600; }
+.row .pg { padding: 8px 16px; border-radius: 10px; background: var(--accent); color: #06101f; }
+
+/* Badges */
+.badge { position: absolute; display: flex; align-items: center; gap: 14px; padding: 12px 22px; border-radius: 14px; background: rgba(8, 13, 26, .94);
+  border: 1.5px solid rgba(110, 168, 254, .6); box-shadow: 0 14px 50px rgba(0, 0, 0, .55); white-space: nowrap; }
+#relBadge { right: 110px; bottom: 98px; flex-direction: column; align-items: flex-end; gap: 4px; padding: 16px 26px; }
+#relBadge small { font: 600 18px var(--mono); letter-spacing: .24em; color: var(--muted); }
+#relBadge b { font: 600 64px/1 var(--head); color: #fff; }
+#speed { font: 600 25px var(--mono); color: #fff; }
+#speed i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px var(--green); }
+.keys { position: absolute; display: flex; gap: 12px; }
+.key { min-width: 64px; padding: 12px 18px; border-radius: 12px; text-align: center; font: 600 30px var(--sans); color: #fff; background: #1b2640;
+  border: 1.5px solid #3a4a6e; border-bottom-width: 6px; box-shadow: 0 12px 30px rgba(0, 0, 0, .5); }
+
+/* End figures */
+#stats { position: absolute; left: 210px; top: 190px; width: 1500px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; }
+.stat { padding: 34px 34px 30px; border-radius: 22px; background: rgba(16, 23, 42, .82); border: 1.5px solid rgba(110, 168, 254, .22); }
+.stat i { display: block; width: 44px; height: 4px; border-radius: 2px; background: var(--accent); margin-bottom: 26px; }
+.stat b { display: block; font: 600 86px/1 var(--head); color: #fff; letter-spacing: -.015em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stat span { display: block; margin-top: 18px; font: 600 20px var(--mono); color: var(--hi); letter-spacing: .14em; text-transform: uppercase; }
+
+/* Pointer */
+#cursor { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+#cursor .ripple { fill: none; stroke: var(--accent); stroke-width: 3; }
+
+#wipe { background: linear-gradient(100deg, rgba(110, 168, 254, 0) 0%, rgba(110, 168, 254, .0) 38%, rgba(160, 200, 255, .55) 49%, rgba(255, 255, 255, .7) 50%, rgba(160, 200, 255, .55) 51%, rgba(110, 168, 254, 0) 62%, rgba(110, 168, 254, 0) 100%);
+  width: 3840px; }
+#vignette { background: radial-gradient(ellipse at 50% 46%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, .5) 100%); }
+#flash { background: radial-gradient(circle at 50% 50%, #eaf2ff 0%, #9cc3ff 40%, #6ea8fe 100%); mix-blend-mode: screen; }
+#fade { background: #000; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="bg" class="layer" width="1920" height="1080"></canvas>
+  <div id="card" class="layer"><div id="screen"><img id="imgA" alt=""><img id="imgB" alt=""></div><div id="cardEdge"></div></div>
+  <svg id="spot" class="layer" viewBox="0 0 1920 1080"><g id="bands"></g><path id="spotMask"/><rect id="spotGlow" class="glow"/><rect id="spotRing" class="ring"/></svg>
+  <div id="fx" class="layer"></div>
+  <div id="pdf" hidden>
+    <div class="bar"><span class="file">ts_123501v190900p.pdf</span><span class="url">etsi.org/deliver/…/ts_123501v190900p.pdf#page=59</span><span class="pg">59 / 799</span></div>
+    <div class="body"><div class="page"><img id="pdfImg" alt=""><div class="mark" id="pdfMark"></div></div></div>
+  </div>
+  <div id="rows"></div>
+  <div id="scrim" class="layer"></div>
+  <div id="caption"><div class="kicker"></div><div class="head"></div><div class="detail"></div></div>
+  <div id="line1" class="big"></div>
+  <div id="ask1" class="big">One question, every day:</div>
+  <div id="ask2" class="big"><span class="txt"></span><span class="caret"></span></div>
+  <div id="counters"></div>
+  <div id="title">
+    <svg id="logo" viewBox="0 0 32 32"><rect class="bg" x="1" y="1" width="30" height="30" rx="8"/><path class="bus" d="M7 16h18"/>
+      <path class="stub" d="M11 9v7"/><path class="stub" d="M16 9v7"/><path class="stub" d="M21 9v7"/><path class="stub" d="M13.5 23v-7"/><path class="stub" d="M18.5 23v-7"/>
+      <circle class="node" cx="11" cy="9" r="2.2"/><circle class="node" cx="16" cy="9" r="2.2"/><circle class="node" cx="21" cy="9" r="2.2"/><circle class="node" cx="13.5" cy="23" r="2.2"/><circle class="node" cx="18.5" cy="23" r="2.2"/>
+      <circle class="pulse" r=".9"/><circle class="pulse" r=".9"/></svg>
+    <div id="wordmark"></div>
+    <div id="tagline">From architecture to <em>the exact page.</em></div>
+    <div id="metaline"></div>
+  </div>
+  <div id="stats"></div>
+  <div id="relBadge" class="badge"><small>RELEASE</small><b></b></div>
+  <div id="speedBadge" class="badge"><span id="speed"><i></i> 13–40 ms per keystroke</span></div>
+  <div id="keys" class="keys"><span class="key">Ctrl</span><span class="key">K</span></div>
+  <svg id="cursor" viewBox="0 0 1920 1080"><circle class="ripple" r="0"/><g id="arrow"><path d="M0 0 L0 34 L9 26 L15.5 40 L21 37.5 L14.5 24 L26 24 Z" fill="#fff" stroke="#0a0f1c" stroke-width="2.2" stroke-linejoin="round"/></g></svg>
+  <div id="wipe" class="layer"></div>
+  <canvas id="grain" class="layer" width="1920" height="1080"></canvas>
+  <div id="vignette" class="layer"></div>
+  <div id="flash" class="layer"></div>
+  <div id="fade" class="layer"></div>
+</div>
+<script src="meta.js"></script>
+<script src="comp.js"></script>
+</body>
+</html>

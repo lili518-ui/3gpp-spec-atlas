@@ -25,6 +25,10 @@ The page stores clause numbers, clause titles, page numbers and links derived fr
 
 This is a personal project. It is not affiliated with or endorsed by 3GPP or ETSI. 3GPP is a trademark of ETSI.
 
+## Source
+
+The page is built from the source in [`site/`](site/): the architecture maps and spec catalogue (`site/data/`), the page code (`site/src/`), and the scripts that index the ETSI PDFs, build the page and check it (`site/scripts/`). [`site/README.md`](site/README.md) explains the pipeline. The ETSI PDFs and other build input are kept outside the repository, in a work folder named in an untracked `local.config.json`.
+
 ## Version
 
 v0.10.0, 6 November 2026.

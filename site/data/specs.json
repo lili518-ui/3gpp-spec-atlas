@@ -1,0 +1,87 @@
+{
+  "note": "Specifications indexed by the atlas, grouped by area for the navigator. P1 covers the specs named on the one-page overall architecture poster plus the NR, LTE and UTRAN physical layer series. Titles, versions and pages come from the ETSI PDFs.",
+  "core": [
+    "22.261", "23.501", "23.502", "23.503", "24.501", "29.244", "29.281", "29.500", "29.502", "29.503", "29.510", "29.518", "29.512", "33.501", "38.413", "23.401", "24.301", "29.274", "23.228", "24.229", "36.300", "38.300", "36.413", "23.002"
+  ],
+  "areas": [
+    { "id": "5gs", "label": "5G System" },
+    { "id": "eps", "label": "Evolved Packet System" },
+    { "id": "ims", "label": "IP Multimedia Subsystem" },
+    { "id": "cs", "label": "CS & GPRS core (2G/3G)" },
+    { "id": "ran", "label": "Radio access" },
+    { "id": "ntn", "label": "Satellite access (NTN)" },
+    { "id": "sa6", "label": "Application enablement (SA6)" },
+    { "id": "common", "label": "Common to all systems" },
+    { "id": "sec", "label": "Security & algorithms" },
+    { "id": "chg", "label": "Charging" },
+    { "id": "oam", "label": "Management" },
+    { "id": "uicc", "label": "UICC & USIM" },
+    { "id": "codec", "label": "Speech codecs" }
+  ],
+  "groups": [
+    { "id": "stage1", "area": "5gs", "label": "Stage 1 · Requirements", "specs": ["22.261"] },
+    { "id": "stage2", "area": "5gs", "label": "Stage 2 · Architecture", "specs": ["23.501", "23.502", "23.503", "23.288", "23.548", "23.304", "23.247"] },
+    { "id": "nas", "area": "5gs", "label": "NAS · UE ↔ core", "specs": ["24.501", "24.502", "24.526"] },
+    { "id": "up", "area": "5gs", "label": "User plane & PFCP", "specs": ["29.281", "29.244", "29.561"] },
+    { "id": "sba", "area": "5gs", "label": "SBA framework", "specs": ["29.500", "29.501", "29.571", "29.510"] },
+    { "id": "sbi", "area": "5gs", "label": "SBI services · Stage 3", "specs": [
+      "29.502", "29.503", "29.504", "29.505", "29.506", "29.507", "29.508", "29.509", "29.511", "29.512",
+      "29.513", "29.514", "29.515", "29.517", "29.518", "29.519", "29.520", "29.521", "29.522", "29.523",
+      "29.524", "29.525", "29.526", "29.530", "29.531", "29.532", "29.534", "29.535", "29.536", "29.537",
+      "29.540", "29.541", "29.542", "29.543", "29.544", "29.550", "29.551", "29.552", "29.553", "29.554",
+      "29.555", "29.556", "29.557", "29.559", "29.562", "29.563", "29.564", "29.565", "29.566", "29.569",
+      "29.570", "29.572", "29.573", "29.574", "29.575", "29.576", "29.577", "29.578", "29.579", "29.580",
+      "29.581", "29.585", "29.591", "29.594", "29.598", "29.673", "29.674", "29.675"
+    ] },
+    { "id": "app", "area": "5gs", "label": "Application enablers & registries · Stage 3", "specs": ["29.538", "29.548", "29.549", "29.558", "29.582", "29.583", "29.586", "29.641"] },
+
+    { "id": "eps-stage", "area": "eps", "label": "Stage 1 & 2", "specs": ["22.278", "23.401", "23.402", "23.203", "23.214", "23.272", "23.682"] },
+    { "id": "eps-nas", "area": "eps", "label": "NAS · UE ↔ MME", "specs": ["24.301", "24.302"] },
+    { "id": "eps-gtp", "area": "eps", "label": "GTP, DNS & PDN interworking", "specs": ["29.274", "29.303", "29.061"] },
+    { "id": "eps-dia", "area": "eps", "label": "Diameter & PCC", "specs": ["29.272", "29.212", "29.213", "29.214", "29.215", "29.217", "29.219", "29.338", "29.154", "29.305", "29.273", "29.128", "29.336"] },
+    { "id": "eps-other", "area": "eps", "label": "Other EPC interfaces", "specs": ["29.118", "29.168", "29.122", "29.250", "29.251", "29.405", "29.280"] },
+
+    { "id": "ims-stage", "area": "ims", "label": "Stage 1 & 2", "specs": ["22.340", "23.228", "23.167", "23.216", "23.237", "23.204"] },
+    { "id": "ims-sip", "area": "ims", "label": "SIP & Diameter · Stage 3", "specs": ["24.229", "24.237", "24.341", "29.165", "29.228", "29.329", "29.229", "29.328", "29.163", "29.332", "29.333", "29.334", "29.238", "29.658"] },
+    { "id": "ims-ss", "area": "ims", "label": "Supplementary services", "specs": [
+      "24.182", "24.183", "24.196", "24.604", "24.605", "24.606", "24.607", "24.608", "24.610", "24.611",
+      "24.615", "24.616", "24.623", "24.628", "24.629", "24.647", "24.654"
+    ] },
+
+    { "id": "cs-stage", "area": "cs", "label": "Stage 2", "specs": ["23.060", "23.101", "23.107", "23.110", "23.205"] },
+    { "id": "cs-l3", "area": "cs", "label": "Layer 3 & MAP", "specs": ["24.008", "29.002", "29.007", "29.011", "29.016", "29.018"] },
+    { "id": "cs-gtp", "area": "cs", "label": "GTPv1 & CS core bearer", "specs": ["29.060", "29.232", "29.415"] },
+
+    { "id": "ngran", "area": "ran", "label": "NG-RAN · Stage 2 & NG", "specs": ["38.300", "38.401", "38.410", "38.411", "38.412", "38.413", "38.414", "38.415"] },
+    { "id": "xn", "area": "ran", "label": "NG-RAN · Xn", "specs": ["38.420", "38.421", "38.422", "38.423", "38.424"] },
+    { "id": "f1e1", "area": "ran", "label": "NG-RAN · F1 & E1", "specs": ["38.470", "38.471", "38.472", "38.473", "38.474", "38.425", "38.460", "38.461", "38.462", "38.463"] },
+    { "id": "nr-radio", "area": "ran", "label": "NR radio protocols", "specs": ["38.331", "37.324", "38.323", "38.322", "38.321", "38.201", "38.211", "38.212", "38.213", "38.214", "38.215", "38.304", "38.306", "37.340"] },
+    { "id": "eutran", "area": "ran", "label": "E-UTRAN · Stage 2, S1 & X2", "specs": ["36.300", "36.401", "36.410", "36.411", "36.412", "36.413", "36.414", "36.420", "36.421", "36.422", "36.423", "36.424", "36.425"] },
+    { "id": "lte-radio", "area": "ran", "label": "LTE radio protocols", "specs": ["36.331", "36.323", "36.322", "36.321", "36.201", "36.211", "36.212", "36.213", "36.214", "36.304", "36.306"] },
+    { "id": "utran", "area": "ran", "label": "UTRAN", "specs": ["25.300", "25.401", "25.301", "25.331", "25.323", "25.322", "25.321", "25.201", "25.211", "25.212", "25.213", "25.214", "25.413"] },
+
+    { "id": "common", "area": "common", "label": "Architecture, identifiers & procedures", "specs": ["23.002", "23.003", "23.040", "23.041", "23.108", "23.122", "24.007"] },
+    { "id": "lcs", "area": "common", "label": "Location services", "specs": ["23.271", "23.273", "29.171", "29.172", "29.173"] },
+    { "id": "capif", "area": "common", "label": "Exposure & CAPIF", "specs": ["29.222", "33.122"] },
+
+    { "id": "security", "area": "sec", "label": "Security architecture", "specs": ["33.501", "33.535", "33.401", "33.402", "33.102"] },
+    { "id": "algo", "area": "sec", "label": "Authentication algorithms", "specs": ["35.205", "35.206", "35.231"] },
+
+    { "id": "charging", "area": "chg", "label": "Charging", "specs": [
+      "32.240", "32.250", "32.251", "32.253", "32.254", "32.255", "32.256", "32.270", "32.271", "32.272",
+      "32.273", "32.274", "32.275", "32.276", "32.277", "32.278", "32.290", "32.291"
+    ] },
+
+    { "id": "oam", "area": "oam", "label": "5G management", "specs": ["28.530", "28.531", "28.532", "28.533", "28.540", "28.541", "28.545", "28.550", "28.552", "28.554"] },
+
+    { "id": "uicc", "area": "uicc", "label": "UICC & USIM", "specs": ["31.101", "31.102", "31.111", "31.121", "31.122"] },
+
+    { "id": "codec", "area": "codec", "label": "Speech codecs", "specs": ["26.071", "26.171", "26.441"] },
+
+    { "id": "ntn-rf", "area": "ntn", "label": "NTN · RF and conformance", "specs": ["38.101-5", "38.108", "38.181", "38.521-5", "36.102", "36.108", "36.181", "36.521-4"] },
+
+    { "id": "sa6-frame", "area": "sa6", "label": "Enabler frameworks · Stage 2", "specs": ["23.222", "23.434", "23.558"] },
+    { "id": "sa6-more", "area": "sa6", "label": "Other application enablers · Stage 2", "specs": ["23.433", "23.435", "23.436", "23.437", "23.438", "23.482", "23.286", "23.255", "23.542"] },
+    { "id": "sa6-sec", "area": "sa6", "label": "Protocol and security", "specs": ["24.558", "33.434", "33.558"] }
+  ]
+}
