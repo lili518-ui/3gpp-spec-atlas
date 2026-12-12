@@ -26,7 +26,7 @@ def _free_port() -> int:
 @pytest.fixture(scope="module")
 def server(atlas):  # noqa: ARG001 - skips with the atlas fixture when the database is missing
     port = _free_port()
-    env = dict(os.environ, PORT=str(port), PYTHONPATH=str(MCP))
+    env = dict(os.environ, PORT=str(port), PYTHONPATH=str(MCP), ATLAS_COMMIT="test-commit")
     proc = subprocess.Popen([sys.executable, "-m", "atlas_mcp.server", "--http", "--host", "127.0.0.1"],
                             cwd=MCP, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
     base = f"http://127.0.0.1:{port}"
@@ -48,6 +48,8 @@ def test_info_and_health(server):
     assert urllib.request.urlopen(server + "/health").read() == b"ok"
     info = json.loads(urllib.request.urlopen(server + "/").read())
     assert info["mcp_endpoint"] == "/mcp" and info["tools"] == 11 and info["default_release"] == 17
+    from atlas_mcp import __version__
+    assert info["server_version"] == __version__ and info["commit"] == "test-commit"
 
 
 def test_mcp_over_http(server):
