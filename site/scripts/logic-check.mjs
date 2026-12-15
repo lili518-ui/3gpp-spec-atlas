@@ -642,6 +642,57 @@ const late = await textRows(lateTerm, 19), early = await textRows(lateTerm, 17);
 expect(late.rows.length > 0 && early.rows.length === 0, `“${lateTerm}” (Rel-19) has text hits in Rel-19 (${late.rows.length}) and none in Rel-17`);
 doc.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape' }));
 
+// Search perspectives (v0.11.0): one topic grouped by angle, weighted towards a system.
+if (data.persp) {
+  const persp = async (q, sys = 'auto', rel = 19) => {
+    await at(`#/?r=${rel}`);
+    doc.querySelector('#searchBtn').click();
+    const box = doc.querySelector('#results');
+    const input = doc.querySelector('#q');
+    input.value = q;
+    box.dataset.q = '';
+    const sel = doc.querySelector('#paletteSys');
+    sel.value = sys;
+    sel.dispatchEvent(new w.Event('change'));
+    await until(() => box.dataset.q === q);
+    const heads = [...box.querySelectorAll('.res-h')].map((e) => e.textContent);
+    const groups = {};
+    let on = false, cur = null, head = '';
+    for (const e of box.children) {
+      if (e.classList.contains('res-h')) { on = e.textContent.startsWith('By perspective'); if (on) head = e.textContent; } else if (on && e.classList.contains('res-sub')) groups[cur = e.textContent] = [];
+      else if (on && cur) groups[cur].push(e.textContent.replace(/\s+/g, ' ').trim());
+    }
+    return { head, groups, heads, ms: Number(box.dataset.ms) };
+  };
+  const order = (heads) => ['Specifications', 'By perspective', 'Clauses'].map((h) => heads.findIndex((x) => x.startsWith(h)));
+  let p = await persp('PDU session');
+  expect(['Architecture', 'Procedures', 'Protocol behaviour', 'Messages and IEs'].every((g) => p.groups[g]?.length) && /5GS from “pdu session”/.test(p.head),
+    `“PDU session” is grouped by perspective and weighted towards 5GS: ${Object.keys(p.groups).join(', ')} (${p.ms} ms)`);
+  expect(p.groups.Procedures[0].includes('23.502') && p.groups['Protocol behaviour'][0].includes('24.501') && p.groups.Architecture[0].includes('23.501'),
+    `“PDU session” leads with 23.501 architecture, 23.502 procedures and 24.501 protocol: ${p.groups.Procedures[0].slice(0, 40)} / ${p.groups['Protocol behaviour'][0].slice(0, 40)}`);
+  const [iSpec, iPersp, iClause] = order(p.heads);
+  expect(iPersp > iSpec && iClause > iPersp, 'the perspective block sits between Specifications and Clauses');
+  expect(Object.values(p.groups).every((rows) => rows.length <= data.persp.perPerspective), `at most ${data.persp.perPerspective} hits per perspective`);
+  p = await persp('registration');
+  expect(!Object.values(p.groups).flat().some((x) => /^Pv(2[2-9])\.0\d\d /.test(x)) && /5GS by default/.test(p.head), '“registration” defaults to 5GS: no 2G/3G-era spec in the perspective block');
+  p = await persp('registration', 'IMS');
+  expect(/IMS/.test(p.head) && (p.groups.Procedures || p.groups.Architecture || []).some((x) => x.includes('23.228')), `the system menu moves “registration” to IMS: ${(p.groups.Procedures || [])[0]?.slice(0, 40)}`);
+  p = await persp('attach');
+  expect(/EPS from “attach”/.test(p.head) && p.groups.Procedures?.[0]?.includes('23.401'), `“attach” is detected as EPS and leads with TS 23.401 procedures: ${p.groups.Procedures?.[0]?.slice(0, 40)}`);
+  p = await persp('handover', 'any');
+  expect(/all systems/.test(p.head), 'the “Any system” choice turns the weighting off');
+  p = await persp('RRC setup', 'auto', 17);
+  expect(p.groups['Messages and IEs']?.some((x) => x.includes('RRCSetup')), 'ASN.1 messages such as RRCSetup appear under Messages and IEs');
+  // Exact names still lead with their function or reference point.
+  for (const [q, want] of [['AMF', 'AMF'], ['N4', 'N4']]) {
+    await persp(q);
+    const first = doc.querySelector('#results .res-h + *')?.textContent.replace(/\s+/g, ' ').trim() || '';
+    expect(first.includes(want) && !first.startsWith('Pv'), `“${q}” still lists ${want} first: ${first.slice(0, 40)}`);
+  }
+  await persp('AMF', 'auto');
+  doc.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape' }));
+}
+
 console.log(errors.length ? `script errors:\n${errors.join('\n')}` : 'no script errors');
 console.log(fail.length ? `${fail.length} check(s) failed` : 'all checks passed');
 process.exitCode = fail.length || errors.length ? 1 : 0;

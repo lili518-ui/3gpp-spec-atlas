@@ -21,6 +21,7 @@ import yaml
 from . import lexicon as lx
 from .changes import SpecEntries, compare, counts, norm_title, rows_of
 from .citation import citation, kind_of, pdf_link
+from .perspective import Perspectives, name_score, norm_title as persp_title
 from .text import decode_vocab, each_posting, has_tok, query_words, text_of, tokens
 
 DEFAULT_RELEASE = 17
@@ -92,6 +93,14 @@ class Atlas:
         self.routes = yaml.safe_load((_HERE.parent / "routes" / "routes.yaml").read_text(encoding="utf-8"))["routes"]
         self._ft = None
         self._title_ix: dict[int, dict] = {}
+        self._name_ix: dict[int, list[tuple]] = {}
+        # Search perspectives, from the page data (pages from 0.11.0 on); None for an older page.
+        self.persp: Perspectives | None = None
+        row = q("SELECT data FROM blob WHERE name = 'persp'").fetchone()
+        if row:
+            group_area = {g["id"]: g["area"] for g in json.loads(q("SELECT data FROM blob WHERE name = 'groups'").fetchone()[0])}
+            self.persp = Perspectives(json.loads(row[0]), lambda s: {
+                "group": self.spec[s]["group"], "area": group_area.get(self.spec[s]["group"]), "stage": self.spec[s]["stage"]})
 
     # ------------------------------------------------------------ plumbing
 
@@ -525,51 +534,154 @@ class Atlas:
         hits.sort(key=lambda h: (-h["sc"], h["ts"]))
         return hits, info
 
+    def _system_choice(self, system: str | None) -> str | None:
+        if system in (None, "", "auto"):
+            return "auto"
+        if system == "any":
+            return "any"
+        for s in (self.persp.P["systems"] if self.persp else []):
+            if str(system).lower() == s.lower():
+                return s
+        raise AtlasError("invalid_system", f"system must be auto, any or one of {self.persp.P['systems'] if self.persp else []}.")
+
     def search_clauses(self, query: str, release: int | None = None, series: str | None = None,
-                       specs: list[str] | None = None, limit: int = 10) -> dict:
+                       specs: list[str] | None = None, limit: int = 10, system: str | None = "auto") -> dict:
         try:
-            self._guard(query, series, *(specs or []))
+            self._guard(query, series, system, *(specs or []))
             rel, dflt = self._release(release)
             spec_set = {self._spec_id(s) for s in specs} if specs else None
+            choice = self._system_choice(system)
         except AtlasError as e:
             return self._error(e)
         limit = max(1, min(int(limit or 10), MAX_RESULTS))
         keep = lambda ts: (not spec_set or ts in spec_set) and (not series or ts.startswith(str(series).rstrip(".") + "."))  # noqa: E731
         per_cap = None if spec_set else 4
-        results, seen, per = [], set(), {}
-        ix = self._title_index(rel)
-        for k, sc in self._title_hits(rel, self._variants(query)):
-            ts, idx, *_ = ix["items"][k]
+        # Clauses of the system the query is about rank first; others drop back but stay. Clauses of one spec
+        # with the same title (charging events, for example) are listed once.
+        det = self.persp.detect(query, choice) if self.persp else None
+        adj = (lambda ts: self.persp.adjust(ts, det["system"])) if det else (lambda ts: 0)  # noqa: E731
+        results, seen, per, titles = [], set(), {}, set()
+
+        def take(ts: str, idx: int, sc: float, match: str) -> None:
             if not keep(ts) or (ts, idx) in seen:
-                continue
+                return
             if per_cap and per.get(ts, 0) >= per_cap:
-                continue
+                return
+            key = (ts, persp_title(self._entries(ts)[idx][1]))
+            if key in titles:
+                return
             a = self._entry_anchor(ts, rel, idx)
             if a:
-                a.update({"match": "title", "score": round(sc, 2)})
+                a.update({"match": match, "score": round(sc, 2)})
                 results.append(a)
                 seen.add((ts, idx))
+                titles.add(key)
                 per[ts] = per.get(ts, 0) + 1
+
+        ix = self._title_index(rel)
+        title_hits = [(ix["items"][k][0], ix["items"][k][1], sc + adj(ix["items"][k][0])) for k, sc in self._title_hits(rel, self._variants(query))]
+        title_hits.sort(key=lambda h: (-h[2], h[0], h[1]))
+        for ts, idx, sc in title_hits:
+            take(ts, idx, sc, "title")
             if len(results) >= limit:
                 break
         text_info = {}
         if len(results) < limit:
             hits, text_info = self._text_hits(query, rel)
-            for h in hits:
-                if not keep(h["ts"]) or (h["ts"], h["idx"]) in seen:
-                    continue
-                if per_cap and per.get(h["ts"], 0) >= per_cap:
-                    continue
-                a = self._entry_anchor(h["ts"], rel, h["idx"])
-                if a:
-                    a.update({"match": "text", "score": round(h["sc"], 2)})
-                    results.append(a)
-                    seen.add((h["ts"], h["idx"]))
-                    per[h["ts"]] = per.get(h["ts"], 0) + 1
+            text_list = sorted(((h["ts"], h["idx"], h["sc"] + adj(h["ts"])) for h in hits), key=lambda h: (-h[2], h[0], h[1]))
+            for ts, idx, sc in text_list:
+                take(ts, idx, sc, "text")
                 if len(results) >= limit:
                     break
         extra = {k: v for k, v in text_info.items() if v}
+        if det:
+            extra["system"] = {"system": det["system"], "detected": det["auto"], "from": det["phrases"]}
         return self._envelope("ok" if results else "not_found", results, rel, dflt, **extra)
+
+    def _name_index(self, rel: int) -> list[tuple]:
+        """Unnumbered entries (ASN.1 definitions) of a release with their enclosing clause, as the page lists them."""
+        if rel not in self._name_ix:
+            out = []
+            for ts in sorted(self.toc_rels):
+                if rel not in self.toc_rels[ts]:
+                    continue
+                ent = self._entries(ts)
+                for idx, page, up in self._rows(ts, rel):
+                    clause, title, _d = ent[idx]
+                    if not clause and up is not None:
+                        out.append((ts, idx, title, page, ent[up][0]))
+            self._name_ix[rel] = out
+        return self._name_ix[rel]
+
+    def explore(self, topic: str, release: int | None = None, system: str | None = "auto",
+                perspectives: list[str] | None = None, per_perspective: int = 3) -> dict:
+        """One topic from several angles: the best clauses per perspective (architecture, procedures,
+        protocol behaviour, messages and IEs ...), weighted towards the system the topic is about."""
+        try:
+            self._guard(topic, system, *(perspectives or []))
+            rel, dflt = self._release(release)
+            if not self.persp:
+                raise AtlasError("not_available", "This Atlas build has no search perspectives; rebuild from a 0.11.0 page or later.")
+            choice = self._system_choice(system)
+            known = [p["id"] for p in self.persp.P["perspectives"]]
+            for p in perspectives or []:
+                if p not in known:
+                    raise AtlasError("invalid_perspective", f"perspectives must be among {known}.")
+        except AtlasError as e:
+            return self._error(e)
+        per = max(1, min(int(per_perspective or 3), 5))
+        cands, seen = [], {}
+
+        def add(c: dict) -> None:
+            """One candidate per entry: the strongest of its title, text and name matches (as the page)."""
+            key = (c["s"], c["n"], c["t"])
+            e = seen.get(key)
+            if e is None:
+                seen[key] = c
+                cands.append(c)
+            elif c["sc"] > e["sc"]:
+                e.update({"sc": c["sc"], "via": c["via"], "up": c["up"] or e["up"]})
+
+        # The same candidates as the page: title matches, then full-text matches, then ASN.1 names.
+        ix = self._title_index(rel)
+        vs = self._variants(topic)
+        known = {" ".join(v) for v in vs}
+        for e in self.persp.expand(topic):
+            v = tokens(e)
+            if v and " ".join(v) not in known:
+                known.add(" ".join(v))
+                vs.append(v)
+        for k, sc in self._title_hits(rel, vs)[:400]:
+            ts, idx, clause, title, page, _d, _x = ix["items"][k]
+            add({"s": ts, "n": clause, "t": title, "p": page, "up": "", "sc": sc, "via": "title", "idx": idx})
+        hits, text_info = self._text_hits(topic, rel)
+        for h in hits[:400]:
+            ent = self._entries(h["ts"])
+            clause, title, _d = ent[h["idx"]]
+            page, up = self._first_page(h["ts"], rel)[h["idx"]]
+            add({"s": h["ts"], "n": clause, "t": title, "p": page, "up": ent[up][0] if (not clause and up is not None) else "",
+                 "sc": h["sc"], "via": "text", "idx": h["idx"]})
+        for ts, idx, title, page, up in self._name_index(rel):
+            sc = name_score(title, topic)
+            if sc > 0:
+                add({"s": ts, "n": "", "t": title, "p": page, "up": up, "sc": sc, "via": "name", "idx": idx})
+        det = self.persp.detect(topic, choice)
+        groups = self.persp.rank(cands, det["system"], per=per, perspectives=perspectives)
+        results = []
+        for g in groups:
+            out = []
+            for h in g["hits"]:
+                a = self._entry_anchor(h["s"], rel, h["idx"])
+                if a:
+                    a.update({"match": h["via"], "score": round(h["score"], 2), "basis": h["note"],
+                              "system": self.persp.spec_system(h["s"]), "same_title_elsewhere": h["dup"]})
+                    out.append(a)
+            if out:
+                results.append({"perspective": g["id"], "label": g["label"], "hits": out})
+        extra = {k: v for k, v in text_info.items() if v}
+        return self._envelope("ok" if results else "not_found", results, rel, dflt,
+                              system={"system": det["system"], "detected": det["auto"], "from": det["phrases"]},
+                              query_variants=[" ".join(v) for v in self._variants(topic)], **extra)
 
     # ------------------------------------------------------------- lexicon
 

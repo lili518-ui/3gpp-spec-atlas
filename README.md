@@ -14,6 +14,7 @@
 - A Copy button next to each defining clause copies a release-exact citation (spec, version, release, clause, title, page and link) for requirements and design reviews.
 - A reference-point matrix for each map and a 4G → 5G counterpart view.
 - Search clause titles across the 21–38 series (1,381 TS catalogued) and the full text of the 332 specs on the maps.
+- Search results are also grouped by perspective: for a topic such as "PDU session", the best clauses for architecture, Stage 2 procedures, protocol behaviour, messages and IEs, service APIs, policy, security and management, weighted towards 5GS, EPS, IMS or 2G/3G.
 
 ## Use it offline
 
@@ -31,7 +32,7 @@ The page is built from the source in [`site/`](site/): the architecture maps and
 
 ## Version
 
-v0.10.0, 6 November 2026.
+v0.11.0, 15 December 2026.
 
 ## Author
 

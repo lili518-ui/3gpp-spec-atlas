@@ -56,7 +56,7 @@ uploads everything from the tagged code.
 
 ## Remote server (Cloud Run)
 
-`atlas-mcp --http` serves the same eleven tools over streamable HTTP (stateless, JSON responses)
+`atlas-mcp --http` serves the same twelve tools over streamable HTTP (stateless, JSON responses)
 at `POST /mcp`, plus `GET /` (service info) and `GET /health`; the `PORT` environment variable
 sets the port. The repository root has a `Dockerfile` that builds the database from `index.html`
 and validates it inside the image build, and `deploy/cloudrun.sh` deploys it to Cloud Run:
@@ -100,7 +100,7 @@ Cursor (`~/.cursor/mcp.json`, or `.cursor/mcp.json` in a project):
 }
 ```
 
-Then check the server shows as connected (`/mcp` in Claude Code and Codex) with 11 tools.
+Then check the server shows as connected (`/mcp` in Claude Code and Codex) with 12 tools.
 
 ## Tools
 
@@ -115,7 +115,8 @@ omitted it defaults to **Rel-17** and `release_defaulted` is true.
 | `atlas_resolve(term)` | What a name is: network function, interface, spec, abbreviation or protocol object |
 | `atlas_where_defined(entity, release?)` | The defining clause, plus its status in the other releases |
 | `atlas_spec(ts)` | Title, group, stage; version, date, pages and PDF per release |
-| `atlas_search_clauses(query, release?, series?, specs?, limit?)` | Clause titles first, then full-text hits (332 specs) |
+| `atlas_search_clauses(query, release?, series?, specs?, limit?, system?)` | Clause titles first, then full-text hits (332 specs); weighted towards a system, same-titled clauses of a spec listed once |
+| `atlas_explore(topic, release?, system?, perspectives?, per_perspective?)` | One topic from several angles: the best clauses per perspective (architecture, procedures, protocol, encoding, service APIs and five more) |
 | `atlas_lookup_protocol(protocol, object, release?, kind?)` | Message, procedure, IE, cause or timer to its clause; accepts decoder spellings |
 | `atlas_toc(ts, release?, prefix?, depth?)` | Clause tree with pages, at most 200 nodes |
 | `atlas_interface(name, release?)` | Endpoints, plane, protocol stack, defining clause |
@@ -133,6 +134,23 @@ Example: `atlas_lookup_protocol("auto", "UL_CCCH / RRC Setup Req")` returns
 ASN.1 definitions have no clause number of their own, so they cite the enclosing clause
 (`anchor_kind: parent-of-unnumbered`) and name the definition.
 
+### Perspectives and systems
+
+`atlas_explore("PDU session")` returns one group per perspective, at most 3 clauses each:
+TS 23.501 §5.6 under `architecture`, TS 23.502 §4.11.1.5.4 and §4.3 under `procedures`,
+TS 24.501 §4.18 under `protocol`, TS 24.501 §9.4 and §8.3 under `encoding`, TS 29.502 under
+`service_api`, TS 23.503 §6.4 under `policy_charging`, and so on. Each hit adds `match` (title,
+text or name), `basis` (why it is in that perspective), `system` and `same_title_elsewhere`.
+
+The perspectives are requirements, definition, architecture, procedures, protocol, encoding,
+service_api, policy_charging, security and management_test. Their rules live in the page data
+(`site/data/perspectives.json` in the source), so the page and the MCP rank alike; a golden test
+runs the page's module in Node and compares.
+
+`system` is `auto` (read from the query: "attach" is EPS, "SIP" is IMS, else 5GS), `5GS`, `EPS`,
+`IMS`, `2G/3G` or `any`. Clauses of other systems rank lower but are not removed; the envelope's
+`system` field says which system was used and why.
+
 ## Guard rails
 
 - Inputs with a run of 14 to 16 digits (IMSI, IMEI and similar) are refused with
@@ -149,19 +167,20 @@ ASN.1 definitions have no clause number of their own, so they cite the enclosing
 atlas_core/  extract, build, validate   page -> SQLite, exact-count checks
              atlas.py                   the library (all tools)
              lexicon.py, text.py        protocol rules, matching, page tokeniser
+             perspective.py             port of the page's search perspectives (rules in the page data)
              changes.py, citation.py    ports of the page's diff and citation code
              enrich.py                  batch enrich API for log tools (contract atlas-enrich/1)
              export.py                  slim snapshot export
              evaluate.py                eval runner (--check gates CI)
-atlas_mcp/   server.py                  MCP server: eleven read-only tools, stdio
+atlas_mcp/   server.py                  MCP server: twelve read-only tools, stdio
 lexicon/     curated.yaml               causes and timers
              qxdm_hints.yaml            QXDM log code / packet type -> protocol hints
 routes/      routes.yaml                reading routes
-eval/        where_defined, lexicon, misses, qxdm_vocab (.yaml)
-tests/       unit tests, citation golden test
+eval/        where_defined, lexicon, misses, qxdm_vocab, perspectives (.yaml)
+tests/       unit tests, citation and perspective golden tests
 ```
 
-## Current results (Atlas 0.10.0, snapshot 2026-10-28)
+## Current results (Atlas 0.11.0, snapshot 2026-10-28)
 
 | Check | Target | Result |
 |---|---|---|
@@ -173,7 +192,9 @@ tests/       unit tests, citation golden test
 | Lexicon top-1, 150 objects (57 real QXDM spellings) | ≥ 95% | 100% |
 | Out-of-scope, 30 queries | 100% honest | 100% |
 | Identifier guard | 100% | 100% |
-| p95 latency (warm) | ≤ 100 ms | about 35–50 ms |
+| Perspectives, 20 topics: gold clause in its perspective's top 3 | ≥ 80% | 95% (55/58; 33% top 3, 55% top 10 with the 0.1 flat search) |
+| Perspectives: 2G/3G-era hits for 5GS topics | 0 | 0 (10 with the 0.1 flat search) |
+| p95 latency (warm) | ≤ 100 ms | about 70 ms |
 | Cold start (open database) | ≤ 2 s | about 0.1 s |
 
 The eval gold answers were drafted by Claude and several lexicon rules were adjusted while

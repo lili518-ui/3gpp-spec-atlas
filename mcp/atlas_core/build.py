@@ -154,6 +154,9 @@ def build(page: Path, out_dir: Path) -> dict:
     for name in ("series", "areas", "groups", "domains", "views"):
         con.execute("INSERT INTO blob VALUES (?,?)", (name, json.dumps(data[name], sort_keys=True)))
     con.execute("INSERT INTO blob VALUES (?,?)", ("ft", json.dumps(data["ft"])))
+    # Search perspectives (page 0.11.0 on); a page without them builds a database without explore().
+    if "persp" in data:
+        con.execute("INSERT INTO blob VALUES (?,?)", ("persp", json.dumps(data["persp"])))
 
     con.commit()
     con.execute("VACUUM")

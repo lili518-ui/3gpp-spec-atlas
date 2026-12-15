@@ -20,7 +20,7 @@ from . import lexicon as lx
 
 HERE = Path(__file__).resolve().parents[1]
 KEEP_WHOLE = ("meta", "spec", "spec_rel", "nf", "iface", "anchor", "term", "ref", "change")
-SMALL_BLOBS = ("series", "areas", "groups", "domains", "views")
+SMALL_BLOBS = ("series", "areas", "groups", "domains", "views", "persp")
 
 
 def lexicon_specs() -> list[str]:

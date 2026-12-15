@@ -47,7 +47,7 @@ def server(atlas):  # noqa: ARG001 - skips with the atlas fixture when the datab
 def test_info_and_health(server):
     assert urllib.request.urlopen(server + "/health").read() == b"ok"
     info = json.loads(urllib.request.urlopen(server + "/").read())
-    assert info["mcp_endpoint"] == "/mcp" and info["tools"] == 11 and info["default_release"] == 17
+    assert info["mcp_endpoint"] == "/mcp" and info["tools"] == 12 and info["default_release"] == 17
     from atlas_mcp import __version__
     assert info["server_version"] == __version__ and info["commit"] == "test-commit"
 
@@ -61,7 +61,7 @@ def test_mcp_over_http(server):
             async with ClientSession(st[0], st[1]) as s:
                 await s.initialize()
                 tools = await s.list_tools()
-                assert len(tools.tools) == 11
+                assert len(tools.tools) == 12
                 assert all(t.annotations.read_only_hint for t in tools.tools)
                 r = await s.call_tool("atlas_lookup_protocol", {"protocol": "auto", "object": "Attach request Msg"})
                 assert r.structured_content["results"][0]["clause"] == "8.2.4"

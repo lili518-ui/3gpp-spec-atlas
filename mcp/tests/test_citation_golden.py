@@ -61,7 +61,7 @@ def test_citation_matches_page_js(atlas, tmp_path):
     )
     script = tmp_path / "golden.js"
     script.write_text(harness)
-    js = json.loads(subprocess.run([NODE, str(script)], capture_output=True, text=True, check=True).stdout)
+    js = json.loads(subprocess.run([NODE, str(script)], capture_output=True, text=True, encoding="utf-8", check=True).stdout)
 
     for (s, r, n, t, p), want in zip(cases, js):
         v = data["specs"][s]["rel"][str(r)]
