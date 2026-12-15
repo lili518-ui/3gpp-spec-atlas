@@ -1,0 +1,64 @@
+{
+  "id": "n3gpp",
+  "label": "Non-3GPP",
+  "title": "Non-3GPP access · 5GC (TS 23.501 clause 4.2.8) and EPC (TS 23.402)",
+  "source": "5GC side: TS 23.501 clause 4.2.8 (N3IWF, TNGF, TWIF, W-AGF) and clause 4.2.15 (NSWOF). EPC side: TS 23.402 clause 4.2 and the list of reference points in clause 4.4.1.",
+  "regions": [
+    { "label": "5GC non-3GPP access", "x": 210, "y": 10, "w": 360, "h": 430 },
+    { "label": "EPC non-3GPP access", "x": 210, "y": 490, "w": 360, "h": 240 }
+  ],
+  "docs": [
+    { "label": "Stage 2", "specs": ["23.501", "23.402"] },
+    { "label": "Stage 3", "specs": ["24.502", "24.302", "29.273"] },
+    { "label": "Security", "specs": ["33.501", "33.402"] }
+  ],
+  "nfs": [
+    { "id": "FN-RG", "domain": "access", "x": 90, "y": 60, "specs": [], "name": "Fixed Network Residential Gateway", "since": 16, "anchor": { "spec": "23.501", "title": "Wireline access|W-AGF" } },
+    { "id": "5G-RG", "domain": "access", "x": 90, "y": 150, "specs": ["24.501"], "name": "5G Residential Gateway", "since": 16, "anchor": { "spec": "23.501", "title": "Wireline access|W-AGF" } },
+    { "id": "UE", "x": 90, "y": 400 },
+    { "id": "W-AGF", "domain": "access", "x": 480, "y": 60, "specs": [], "name": "Wireline Access Gateway Function" },
+    { "id": "TWIF", "domain": "access", "x": 480, "y": 150, "specs": ["24.502"], "name": "Trusted WLAN Interworking Function" },
+    { "id": "TNAP", "domain": "access", "x": 300, "y": 240, "specs": [], "name": "Trusted Non-3GPP Access Point", "since": 16, "anchor": { "spec": "23.501", "title": "Trusted Non-3GPP Access|TNGF" } },
+    { "id": "TNGF", "domain": "access", "x": 480, "y": 240, "specs": ["24.502"], "name": "Trusted Non-3GPP Gateway Function", "counterpart": "TWAN" },
+    { "id": "N3A", "label": "Untrusted", "sub": "non-3GPP access", "domain": "access", "x": 300, "y": 340, "specs": [], "name": "Untrusted non-3GPP access network (e.g. WLAN)", "pre": true, "anchor": { "spec": "23.002", "title": "Trusted and Untrusted Non-3GPP Access Network" } },
+    { "id": "N3IWF", "x": 480, "y": 340 },
+    { "id": "ePDG", "domain": "access", "x": 480, "y": 560, "specs": ["24.302", "33.402"], "name": "Evolved Packet Data Gateway", "pre": true, "anchor": { "spec": "23.002", "title": "^ePDG$" } },
+    { "id": "TWAN", "label": "Trusted", "sub": "non-3GPP / TWAN", "domain": "access", "x": 300, "y": 660, "specs": [], "name": "Trusted non-3GPP IP access (e.g. Trusted WLAN Access Network)", "pre": true, "anchor": { "spec": "23.002", "title": "Trusted and Untrusted Non-3GPP Access Network" } },
+
+    { "id": "AMF", "x": 720, "y": 110, "ctx": true },
+    { "id": "UPF", "x": 720, "y": 300, "ctx": true },
+    { "id": "AUSF", "x": 940, "y": 110, "ctx": true },
+    { "id": "NSWOF", "x": 1140, "y": 110 },
+    { "id": "3GPP-AAA", "label": "3GPP AAA", "sub": "Server / Proxy", "domain": "data", "x": 940, "y": 560, "specs": ["33.402"], "name": "3GPP AAA Server", "pre": true, "anchor": { "spec": "23.002", "title": "^3GPP AAA Server$" } },
+    { "id": "PGW-C", "x": 720, "y": 480, "ctx": true },
+    { "id": "PCRF", "x": 720, "y": 680, "ctx": true },
+    { "id": "HSS", "x": 1140, "y": 560, "ctx": true }
+  ],
+  "interfaces": [
+    { "id": "N1", "links": [["5G-RG", "AMF"]] },
+    { "id": "N2", "links": [["TNGF", "AMF"], ["TWIF", "AMF"], ["W-AGF", "AMF"], ["N3IWF", "AMF"]] },
+    { "id": "N3", "links": [["TNGF", "UPF"], ["TWIF", "UPF"], ["W-AGF", "UPF"], ["N3IWF", "UPF"]] },
+    { "id": "NWu", "links": [["UE", "N3IWF"]] },
+    { "id": "N60", "links": [["AUSF", "NSWOF"]] },
+    { "id": "Y1", "links": [["UE", "N3A"]], "plane": "air", "specs": [], "desc": "" },
+    { "id": "Y2", "links": [["N3A", "N3IWF"]], "plane": "up", "specs": ["24.502"] },
+    { "id": "Y4", "links": [["5G-RG", "W-AGF"]], "plane": "up", "specs": [] },
+    { "id": "Y5", "links": [["FN-RG", "W-AGF"]], "plane": "up", "specs": [] },
+    { "id": "Yt", "links": [["UE", "TNAP"]], "plane": "air", "specs": [] },
+    { "id": "NWt", "links": [["UE", "TNGF"]], "plane": "cp", "specs": ["24.502"], "counterpart": "NWu" },
+    { "id": "Ta", "links": [["TNAP", "TNGF"]], "plane": "cp", "specs": [], "since": 16, "anchor": { "spec": "23.501", "title": "Requirements on Ta" } },
+
+    { "id": "SWu", "links": [["UE", "ePDG"]], "plane": "cp", "pre": true, "specs": ["24.302", "33.402"], "counterpart": "NWu" },
+    { "id": "SWn", "links": [["N3A", "ePDG"]], "plane": "up", "pre": true, "specs": [], "counterpart": "Y2" },
+    { "id": "SWa", "links": [["N3A", "3GPP-AAA"]], "plane": "cp", "pre": true, "specs": ["29.273"] },
+    { "id": "STa", "links": [["TWAN", "3GPP-AAA"]], "plane": "cp", "pre": true, "specs": ["29.273"] },
+    { "id": "SWm", "links": [["ePDG", "3GPP-AAA"]], "plane": "cp", "pre": true, "specs": ["29.273"] },
+    { "id": "SWx", "links": [["3GPP-AAA", "HSS"]], "plane": "cp", "pre": true, "specs": ["29.273"] },
+    { "id": "S6b", "links": [["PGW-C", "3GPP-AAA"]], "plane": "cp", "pre": true, "specs": ["29.273"] },
+    { "id": "S2a", "links": [["TWAN", "PGW-C"]], "plane": "cp", "pre": true, "specs": ["29.274", "29.281"], "protocol": "GTPv2-C / GTP-U or PMIPv6" },
+    { "id": "S2b", "links": [["ePDG", "PGW-C"]], "plane": "cp", "pre": true, "specs": ["29.274", "29.281"], "protocol": "GTPv2-C / GTP-U or PMIPv6" },
+    { "id": "S2c", "links": [["UE", "PGW-C"]], "plane": "cp", "pre": true, "specs": [], "protocol": "DSMIPv6" },
+    { "id": "Gxa", "links": [["TWAN", "PCRF"]], "plane": "cp", "pre": true, "specs": ["29.212"] },
+    { "id": "Gxb", "links": [["ePDG", "PCRF"]], "plane": "cp", "pre": true, "specs": [] }
+  ]
+}

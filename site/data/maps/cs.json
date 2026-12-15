@@ -1,0 +1,58 @@
+{
+  "id": "cs",
+  "label": "CS & GPRS",
+  "title": "2G / 3G core · circuit-switched domain and GPRS",
+  "source": "Entities and interfaces follow TS 23.002 clauses 4.1, 4.2, 6.1 to 6.4 and 7, with TS 23.060 (GPRS) and TS 23.205 (bearer-independent CS core).",
+  "regions": [
+    { "label": "CS domain", "x": 420, "y": 50, "w": 420, "h": 270 },
+    { "label": "PS domain (GPRS)", "x": 420, "y": 490, "w": 420, "h": 100 }
+  ],
+  "docs": [
+    { "label": "Architecture", "specs": ["23.002", "23.003"] },
+    { "label": "Stage 2", "specs": ["23.060", "23.101", "23.107", "23.108", "23.110", "23.205", "23.040"] },
+    { "label": "Layer 3 & MAP", "specs": ["24.007", "24.008", "29.002"] },
+    { "label": "Security", "specs": ["33.102"] },
+    { "label": "Charging", "specs": ["32.240", "32.250", "32.251"] }
+  ],
+  "nfs": [
+    { "id": "UE", "x": 90, "y": 380, "vlabel": "MS / UE" },
+    { "id": "GERAN", "label": "GERAN", "sub": "BSS", "domain": "access", "x": 280, "y": 260, "specs": ["24.008", "23.060"], "name": "GSM/EDGE Radio Access Network (Base Station System)", "pre": true, "anchor": { "spec": "23.002", "title": "The Base Station System \\(BSS\\)" } },
+    { "id": "UTRAN", "x": 280, "y": 500 },
+    { "id": "MSC", "label": "MSC / VLR", "sub": "MSC Server", "domain": "cs", "x": 500, "y": 260, "specs": ["24.008", "29.002", "29.007", "29.011", "23.205", "29.232", "29.118", "32.250", "23.108"], "name": "Mobile-services Switching Centre (MSC Server and VLR)", "pre": true, "anchor": { "spec": "23.002", "title": "The Mobile-services Switching Centre \\(MSC\\)" } },
+    { "id": "CS-MGW", "domain": "media", "x": 640, "y": 110, "specs": ["29.232", "29.415", "23.205"], "name": "Circuit Switched Media Gateway Function", "pre": true, "anchor": { "spec": "23.002", "title": "Circuit Switched - Media Gateway Function" } },
+    { "id": "GMSC", "label": "GMSC", "sub": "Gateway MSC", "domain": "cs", "x": 780, "y": 260, "specs": ["29.002", "29.007", "23.205", "29.232"], "name": "Gateway MSC", "pre": true, "anchor": { "spec": "23.002", "title": "The Gateway MSC \\(GMSC\\)" } },
+    { "id": "EIR", "x": 370, "y": 400 },
+    { "id": "HSS", "x": 780, "y": 400, "vlabel": "HLR", "vsub": "HSS / AuC", "specs": ["33.102"] },
+    { "id": "SMSC", "label": "SMS-GMSC", "sub": "SMS-IWMSC", "domain": "cs", "x": 1010, "y": 400, "specs": ["23.040", "29.002", "29.338", "29.579", "32.274"], "name": "SMS Gateway MSC / SMS Interworking MSC", "pre": true, "anchor": { "spec": "23.002", "title": "SMS Gateway MSC \\(SMS-GMSC\\)" } },
+    { "id": "SGSN", "x": 500, "y": 540, "specs": ["23.107"] },
+    { "id": "GGSN", "domain": "session", "x": 780, "y": 540, "specs": ["23.060", "29.060", "29.061", "23.107", "32.251"], "name": "Gateway GPRS Support Node", "pre": true, "anchor": { "spec": "23.002", "title": "Gateway GPRS Support Node \\(GGSN\\)" } },
+    { "id": "PDN", "x": 1010, "y": 540 },
+    { "id": "MME", "x": 280, "y": 680, "ctx": true }
+  ],
+  "interfaces": [
+    { "id": "Um", "links": [["UE", "GERAN"]], "protocol": "GSM radio interface", "plane": "air", "pre": true, "specs": ["24.008", "24.007"] },
+    { "id": "Uu", "links": [["UE", "UTRAN"]] },
+    { "id": "A", "links": [["GERAN", "MSC"]], "protocol": "BSSAP", "plane": "cp", "pre": true, "specs": ["24.008"] },
+    { "id": "Iu-CS", "links": [["UTRAN", "MSC"]], "protocol": "RANAP", "plane": "cp", "pre": true, "specs": ["25.413", "25.401", "24.008"], "anchor": { "spec": "23.002", "title": "MSC and RNS \\(Iu_CS interface\\)" }, "related": ["Iu-PS"] },
+    { "id": "Iu-PS", "links": [["UTRAN", "SGSN"]], "protocol": "RANAP · GTP-U", "plane": "cp", "pre": true, "specs": ["25.413", "25.401", "29.281", "24.008"], "anchor": { "spec": "23.002", "title": "SGSN and RNS \\(Iu_PS-interface\\)" }, "related": ["Iu-CS"] },
+    { "id": "Gb", "links": [["GERAN", "SGSN"]], "plane": "cp", "pre": true, "specs": ["23.060"] },
+    { "id": "C", "links": [["GMSC", "HSS"]], "protocol": "MAP", "plane": "cp", "pre": true, "specs": ["29.002"] },
+    { "id": "D", "links": [["MSC", "HSS"]], "protocol": "MAP", "plane": "cp", "pre": true, "specs": ["29.002"] },
+    { "id": "E", "links": [["MSC", "SMSC"]], "protocol": "MAP", "plane": "cp", "pre": true, "specs": ["29.002"] },
+    { "id": "F", "links": [["MSC", "EIR"]], "protocol": "MAP", "plane": "cp", "pre": true, "specs": ["29.002"] },
+    { "id": "G", "links": [["MSC", "MSC"]], "protocol": "MAP", "plane": "cp", "pre": true, "specs": ["29.002"] },
+    { "id": "Gr", "links": [["SGSN", "HSS"]], "protocol": "MAP", "plane": "cp", "pre": true, "specs": ["29.002"] },
+    { "id": "Gc", "links": [["GGSN", "HSS"]], "protocol": "MAP", "plane": "cp", "pre": true, "specs": ["29.002"] },
+    { "id": "Gf", "links": [["SGSN", "EIR"]], "protocol": "MAP", "plane": "cp", "pre": true, "specs": ["29.002"] },
+    { "id": "Gd", "links": [["SGSN", "SMSC"]], "protocol": "MAP", "plane": "cp", "pre": true, "specs": ["29.002"], "anchor": { "spec": "23.002", "title": "\\(Gd/Gdd-Interface\\)" } },
+    { "id": "Gs", "links": [["MSC", "SGSN"]], "protocol": "BSSAP+", "plane": "cp", "pre": true, "specs": ["29.016", "29.018"], "counterpart": "SGs" },
+    { "id": "Gn", "links": [["SGSN", "GGSN"]], "protocol": "GTPv1-C / GTP-U", "plane": "cp", "pre": true, "specs": ["29.060", "29.281"], "anchor": { "spec": "23.002", "title": "Gn- and Gp-interface" }, "related": ["Gp"], "counterpart": "S5-C" },
+    { "id": "Gp", "links": [["SGSN", "GGSN"]], "draw": false, "protocol": "GTPv1-C / GTP-U", "plane": "cp", "pre": true, "specs": ["29.060", "29.281"], "anchor": { "spec": "23.002", "title": "Gn- and Gp-interface" }, "related": ["Gn"], "counterpart": "S8" },
+    { "id": "Gi", "links": [["GGSN", "PDN"]], "protocol": "IP", "plane": "up", "pre": true, "specs": ["29.061"], "counterpart": "SGi" },
+    { "id": "Mc", "links": [["MSC", "CS-MGW"], ["GMSC", "CS-MGW"]], "protocol": "H.248", "plane": "cp", "pre": true, "specs": ["29.232", "23.205"] },
+    { "id": "Nc", "links": [["MSC", "GMSC"]], "protocol": "BICC / SIP-I", "plane": "cp", "pre": true, "specs": ["23.205"] },
+    { "id": "Nb", "links": [["CS-MGW", "CS-MGW"]], "protocol": "Nb UP framing over RTP or AAL2", "plane": "up", "pre": true, "specs": ["29.415", "23.205"] },
+    { "id": "SGs", "links": [["MSC", "MME"]] },
+    { "id": "Sv", "links": [["MSC", "MME"]] }
+  ]
+}

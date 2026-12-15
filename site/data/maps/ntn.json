@@ -1,0 +1,879 @@
+{
+  "id": "ntn",
+  "label": "NTN",
+  "title": "Non-terrestrial networks · satellite access in 5GS and EPS",
+  "source": "Follows TS 38.300 clause 16.14.1, TS 36.300 clause 4.12, TS 23.501 clauses 5.4.11, 5.4.14 and 5.43, TS 23.401 clause 4.13.9 and TS 23.228 Annex AE. Transparent payloads and satellite backhaul from Rel-17, UPF on satellite from Rel-18, regenerative payloads, Store and Forward and the IMS-AGW on satellite from Rel-19. The NTN Gateway belongs to the satellite deployment and is not specified by 3GPP; its connection to the gNB or eNB on the ground is drawn as in TS 38.300 Figure 16.14.1-1 and TS 36.300 Figure 4.12-1, which give it no interface name.",
+  "since": 17,
+  "regions": [
+    {
+      "label": "On board · satellite or HAPS",
+      "x": 300,
+      "y": 58,
+      "w": 1230,
+      "h": 100
+    },
+    {
+      "label": "IMS",
+      "x": 1000,
+      "y": 335,
+      "w": 130,
+      "h": 95
+    },
+    {
+      "label": "Cell site with satellite backhaul",
+      "x": 430,
+      "y": 690,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "label": "Ground · NTN Gateway and RAN",
+      "x": 300,
+      "y": 248,
+      "w": 270,
+      "h": 412
+    },
+    {
+      "label": "5G Core",
+      "x": 590,
+      "y": 340,
+      "w": 370,
+      "h": 220
+    },
+    {
+      "label": "EPC",
+      "x": 1000,
+      "y": 470,
+      "w": 340,
+      "h": 190
+    }
+  ],
+  "docs": [
+    {
+      "label": "NTN Stage 2 · RAN",
+      "specs": [
+        "38.300",
+        "36.300"
+      ]
+    },
+    {
+      "label": "NTN Stage 2 · system",
+      "specs": [
+        "23.501",
+        "23.401",
+        "23.228",
+        "22.261"
+      ]
+    },
+    {
+      "label": "NAS, RRC, MAC and NGAP",
+      "specs": [
+        "24.501",
+        "24.301",
+        "38.331",
+        "38.321",
+        "36.331",
+        "36.321",
+        "38.413"
+      ]
+    },
+    {
+      "label": "UE and SAN RF",
+      "specs": [
+        "38.101-5",
+        "36.102",
+        "38.108",
+        "36.108"
+      ]
+    },
+    {
+      "label": "Conformance",
+      "specs": [
+        "38.521-5",
+        "36.521-4",
+        "38.181",
+        "36.181"
+      ]
+    },
+    {
+      "label": "Charging and management",
+      "specs": [
+        "32.255",
+        "28.540"
+      ]
+    }
+  ],
+  "nfs": [
+    {
+      "id": "UE",
+      "x": 110,
+      "y": 300
+    },
+    {
+      "id": "NTN-TP",
+      "label": "NTN payload (transparent)",
+      "name": "Transparent NTN payload on a satellite or a high altitude platform station (HAPS): relays the radio signal between the service link and the feeder link",
+      "domain": "ntn",
+      "since": 17,
+      "x": 420,
+      "y": 110,
+      "vlabel": "NTN payload",
+      "vsub": "transparent",
+      "specs": [
+        "38.300",
+        "36.300",
+        "38.108",
+        "36.108"
+      ],
+      "anchor": {
+        "spec": "38.300",
+        "title": "^Non-Terrestrial Networks$"
+      }
+    },
+    {
+      "id": "NTN-GW",
+      "label": "NTN Gateway",
+      "name": "NTN Gateway: earth station of the satellite system, not specified by 3GPP. With a transparent payload it passes the relayed Uu signal to the gNB or eNB on the ground; with a regenerative payload the feeder link carries NG or S1 to the core network. One gateway may serve several NTN payloads, and one payload may be served by several gateways",
+      "domain": "ntn",
+      "since": 17,
+      "x": 500,
+      "y": 290,
+      "vlabel": "NTN Gateway",
+      "specs": [
+        "38.300",
+        "36.300",
+        "38.108"
+      ],
+      "anchor": {
+        "spec": "38.300",
+        "title": "^Non-Terrestrial Networks$"
+      }
+    },
+    {
+      "id": "NG-RAN",
+      "x": 380,
+      "y": 450,
+      "vlabel": "gNB",
+      "vsub": "ground · TN & NTN"
+    },
+    {
+      "id": "eNB",
+      "x": 380,
+      "y": 610,
+      "vsub": "ground · TN & NTN"
+    },
+    {
+      "id": "BH-gNB",
+      "label": "gNB with satellite backhaul",
+      "name": "Terrestrial gNB whose NG interface to the 5GC (N2, N3) runs over a satellite backhaul; the AMF reports the satellite backhaul category to the SMF",
+      "domain": "access",
+      "since": 17,
+      "x": 560,
+      "y": 760,
+      "vlabel": "gNB",
+      "vsub": "satellite backhaul",
+      "specs": [
+        "23.501",
+        "23.502",
+        "23.503"
+      ],
+      "anchor": {
+        "spec": "23.501",
+        "title": "^Support for 5G Satellite Backhaul$|^Reporting of satellite backhaul to SMF$"
+      }
+    },
+    {
+      "id": "SAT-gNB",
+      "label": "gNB on satellite",
+      "name": "Regenerative NTN payload hosting a gNB; it terminates Uu, NG and Xn",
+      "domain": "ntn",
+      "since": 19,
+      "x": 640,
+      "y": 110,
+      "vlabel": "gNB on sat",
+      "vsub": "regenerative",
+      "specs": [
+        "38.300",
+        "23.501",
+        "38.413"
+      ],
+      "anchor": {
+        "spec": "38.300",
+        "title": "^Non-Terrestrial Networks$",
+        "minRel": 19
+      }
+    },
+    {
+      "id": "SAT-UPF",
+      "label": "UPF on satellite",
+      "name": "UPF deployed on a satellite: edge computing and local switch over GEO satellite backhaul (Rel-18), with an N19 tunnel or N6 between UPFs on different satellites; UL CL and local PSA for UE-Satellite-UE communication (Rel-19). Its N4 and N9 to the ground run over the satellite link",
+      "domain": "session",
+      "since": 18,
+      "x": 840,
+      "y": 110,
+      "vlabel": "UPF on sat",
+      "vsub": "edge · UE-Sat-UE",
+      "specs": [
+        "23.501",
+        "23.502",
+        "32.255"
+      ],
+      "anchor": {
+        "spec": "23.501",
+        "title": "^Support for 5G Satellite Backhaul$"
+      }
+    },
+    {
+      "id": "SAT-AGW",
+      "label": "IMS-AGW on satellite",
+      "name": "IMS-AGW deployed on a satellite that hosts the gNB and the UPF (UL CL and local PSA): media between UEs under the same or different satellites stays on board, and the P-CSCF on the ground controls it over Iq through the feeder link",
+      "domain": "media",
+      "since": 19,
+      "x": 1020,
+      "y": 110,
+      "vlabel": "IMS-AGW on sat",
+      "vsub": "UE-Sat-UE media",
+      "specs": [
+        "23.228",
+        "23.501",
+        "29.334"
+      ],
+      "anchor": {
+        "spec": "23.228",
+        "title": "^Support of IMS satellite media plane optimization with IMS-AGW deployed on satellite\\(s\\)$"
+      }
+    },
+    {
+      "id": "SAT-eNB",
+      "label": "eNB on satellite",
+      "name": "Regenerative NTN payload hosting an eNB; it terminates Uu, S1 and X2",
+      "domain": "ntn",
+      "since": 19,
+      "x": 1240,
+      "y": 110,
+      "vlabel": "eNB on sat",
+      "vsub": "regenerative",
+      "specs": [
+        "36.300",
+        "23.401",
+        "36.413",
+        "36.108"
+      ],
+      "anchor": {
+        "spec": "36.300",
+        "title": "^Support of Non-Terrestrial Networks$",
+        "minRel": 19
+      }
+    },
+    {
+      "id": "SAT-MME",
+      "label": "MME on satellite",
+      "name": "MME on board, for Store and Forward satellite operation. TS 23.401 Annex O gives two models: the on-board part of a split MME, which handles S1 and NAS while the MME on the ground handles the other interfaces (Model A), or a full EPC in each satellite (Model B)",
+      "domain": "access",
+      "since": 19,
+      "x": 1440,
+      "y": 110,
+      "vlabel": "MME on sat",
+      "vsub": "store & forward",
+      "specs": [
+        "23.401",
+        "33.401",
+        "24.301"
+      ],
+      "anchor": {
+        "spec": "23.401",
+        "title": "^Support of Store and Forward Satellite operation$"
+      }
+    },
+    {
+      "id": "AMF",
+      "x": 640,
+      "y": 380,
+      "ctx": true
+    },
+    {
+      "id": "SMF",
+      "x": 900,
+      "y": 380,
+      "ctx": true
+    },
+    {
+      "id": "UPF",
+      "x": 760,
+      "y": 520,
+      "ctx": true
+    },
+    {
+      "id": "MME",
+      "x": 1060,
+      "y": 610,
+      "ctx": true
+    },
+    {
+      "id": "SGW-U",
+      "x": 1260,
+      "y": 500,
+      "ctx": true
+    },
+    {
+      "id": "P-CSCF",
+      "x": 1065,
+      "y": 385,
+      "ctx": true
+    }
+  ],
+  "interfaces": [
+    {
+      "id": "Service link",
+      "links": [
+        [
+          "UE",
+          "NTN-TP"
+        ],
+        [
+          "UE",
+          "SAT-gNB"
+        ],
+        [
+          "UE",
+          "SAT-eNB"
+        ]
+      ],
+      "plane": "air",
+      "since": 17,
+      "desc": "Radio link between the UE and the NTN payload; it carries NR-Uu or LTE-Uu, which a regenerative payload terminates on board",
+      "specs": [
+        "38.300",
+        "36.300",
+        "38.101-5",
+        "36.102"
+      ],
+      "anchor": {
+        "spec": "38.300",
+        "title": "^Non-Terrestrial Networks$"
+      }
+    },
+    {
+      "id": "Feeder link",
+      "links": [
+        [
+          "NTN-TP",
+          "NTN-GW"
+        ],
+        [
+          "SAT-gNB",
+          "NTN-GW"
+        ],
+        [
+          "SAT-eNB",
+          "NTN-GW"
+        ]
+      ],
+      "plane": "air",
+      "since": 17,
+      "desc": "Radio link between the NTN Gateway and the NTN payload; with a transparent payload it relays the Uu signal, with a regenerative payload it carries NG or S1",
+      "specs": [
+        "38.300",
+        "36.300",
+        "38.108",
+        "36.108"
+      ],
+      "anchor": {
+        "spec": "38.300",
+        "title": "^Non-Terrestrial Networks$"
+      }
+    },
+    {
+      "id": "ISL",
+      "links": [
+        [
+          "SAT-gNB",
+          "SAT-gNB"
+        ],
+        [
+          "SAT-eNB",
+          "SAT-eNB"
+        ]
+      ],
+      "plane": "air",
+      "since": 19,
+      "desc": "Inter-satellite link between regenerative NTN payloads; it carries Xn between gNBs and X2 between eNBs. TS 23.228 Annex AE also routes IMS media between on-board IMS-AGWs over it, as IP routing outside 3GPP scope",
+      "specs": [
+        "38.300",
+        "36.300"
+      ],
+      "anchor": {
+        "spec": "38.300",
+        "title": "^Non-Terrestrial Networks$",
+        "minRel": 19
+      }
+    },
+    {
+      "id": "NR-Uu",
+      "links": [
+        [
+          "UE",
+          "BH-gNB"
+        ]
+      ]
+    },
+    {
+      "id": "LTE-Uu"
+    },
+    {
+      "id": "N2",
+      "links": [
+        [
+          "SAT-gNB",
+          "AMF"
+        ],
+        [
+          "BH-gNB",
+          "AMF"
+        ]
+      ]
+    },
+    {
+      "id": "N3",
+      "links": [
+        [
+          "SAT-gNB",
+          "UPF"
+        ],
+        [
+          "BH-gNB",
+          "UPF"
+        ],
+        [
+          "BH-gNB",
+          "SAT-UPF"
+        ],
+        [
+          "SAT-gNB",
+          "SAT-UPF"
+        ]
+      ]
+    },
+    {
+      "id": "N6",
+      "links": [
+        [
+          "SAT-UPF",
+          "SAT-AGW"
+        ]
+      ]
+    },
+    {
+      "id": "Iq",
+      "links": [
+        [
+          "P-CSCF",
+          "SAT-AGW"
+        ]
+      ]
+    },
+    {
+      "id": "N4",
+      "links": [
+        [
+          "SMF",
+          "SAT-UPF"
+        ]
+      ]
+    },
+    {
+      "id": "N9",
+      "links": [
+        [
+          "SAT-UPF",
+          "UPF"
+        ]
+      ]
+    },
+    {
+      "id": "N19",
+      "links": [
+        [
+          "SAT-UPF",
+          "SAT-UPF"
+        ]
+      ]
+    },
+    {
+      "id": "S1-MME",
+      "links": [
+        [
+          "SAT-eNB",
+          "MME"
+        ],
+        [
+          "SAT-eNB",
+          "SAT-MME"
+        ]
+      ]
+    },
+    {
+      "id": "S1-U",
+      "links": [
+        [
+          "SAT-eNB",
+          "SGW-U"
+        ]
+      ]
+    }
+  ],
+  "transport": [
+    {
+      "label": "Over satellite backhaul",
+      "links": [
+        [
+          "BH-gNB",
+          "AMF"
+        ],
+        [
+          "BH-gNB",
+          "UPF"
+        ],
+        [
+          "BH-gNB",
+          "SAT-UPF"
+        ],
+        [
+          "SMF",
+          "SAT-UPF"
+        ],
+        [
+          "SAT-UPF",
+          "UPF"
+        ]
+      ],
+      "spec": "23.501",
+      "title": "^Support for 5G Satellite Backhaul$|^Reporting of satellite backhaul to SMF$",
+      "desc": "N2 and N3 of this gNB run over a satellite link between the RAN and the 5GC, and so do N4 and N9 of a UPF on the satellite. The satellite is transport here, not a 3GPP node"
+    },
+    {
+      "label": "Over the feeder link",
+      "links": [
+        [
+          "SAT-gNB",
+          "AMF"
+        ],
+        [
+          "SAT-gNB",
+          "UPF"
+        ],
+        [
+          "SAT-eNB",
+          "MME"
+        ],
+        [
+          "SAT-eNB",
+          "SGW-U"
+        ],
+        [
+          "P-CSCF",
+          "SAT-AGW"
+        ]
+      ],
+      "spec": "38.300",
+      "title": "^Overview$",
+      "under": "16.14.",
+      "minRel": 19,
+      "desc": "A regenerative payload terminates NG or S1 on board, so N2, N3 and S1 to the core network on the ground run over the feeder link and the NTN Gateway (TS 38.300 Figure 16.14.1-2, TS 36.300 Figure 4.12-2). Iq to an IMS-AGW on board runs over the feeder link too, and optionally over inter-satellite links (TS 23.228 clause AE.2.1.1)"
+    }
+  ],
+  "connections": [
+    {
+      "label": "NTN Gateway to gNB",
+      "links": [
+        [
+          "NTN-GW",
+          "NG-RAN"
+        ]
+      ],
+      "spec": "38.300",
+      "title": "^Overview$",
+      "under": "16.14.",
+      "desc": "Not a 3GPP interface. The NTN Gateway passes the NR-Uu signal that the transparent payload relays to the gNB, so NR-Uu runs end to end between the UE and the gNB. TS 38.300 Figure 16.14.1-1 draws this connection without a name, and TS 38.108 counts the payload, the gateway and the gNB functions as one Satellite Access Node"
+    },
+    {
+      "label": "NTN Gateway to eNB",
+      "links": [
+        [
+          "NTN-GW",
+          "eNB"
+        ]
+      ],
+      "spec": "36.300",
+      "title": "^Support of Non-Terrestrial Networks$",
+      "desc": "Not a 3GPP interface. The NTN Gateway passes the LTE-Uu signal that the transparent payload relays to the eNB, so LTE-Uu runs end to end between the UE and the eNB. TS 36.300 Figure 4.12-1 draws this connection without a name"
+    }
+  ],
+  "concepts": [
+    {
+      "area": "Radio access",
+      "term": "Transparent and regenerative payloads",
+      "spec": "38.300",
+      "title": "^Non-Terrestrial Networks$",
+      "desc": "A transparent payload relays the radio signal between the service link and the feeder link; a regenerative payload hosts the gNB (from Rel-19)"
+    },
+    {
+      "area": "Radio access",
+      "term": "Earth-fixed, quasi-Earth-fixed and Earth-moving cells",
+      "spec": "38.300",
+      "title": "^Overview$",
+      "under": "16.14.",
+      "desc": "Beams that cover the same area all the time (GSO), beams steered to one area for a period (NGSO), or beams that slide over the Earth with the satellite (NGSO)"
+    },
+    {
+      "area": "Radio access",
+      "term": "High altitude platform stations (HAPS)",
+      "spec": "38.300",
+      "title": "^Definitions$",
+      "under": "3.",
+      "minRel": 17,
+      "desc": "The NTN payload may fly on a satellite or on a HAPS, an airborne vehicle at an altitude between 8 and 50 km"
+    },
+    {
+      "area": "Radio access",
+      "term": "Common TA, K_offset and K_mac",
+      "spec": "38.300",
+      "title": "^Scheduling and Timing$",
+      "desc": "Timing offsets that absorb the long round-trip delay of the service and feeder links"
+    },
+    {
+      "area": "Radio access",
+      "term": "Timing advance and Doppler pre-compensation",
+      "spec": "38.300",
+      "title": "^Timing Advance and Frequency Pre-compensation$",
+      "desc": "The UE derives both from its GNSS position and the satellite ephemeris"
+    },
+    {
+      "area": "Radio access",
+      "term": "Ephemeris and NTN configuration (SIB19)",
+      "spec": "38.331",
+      "title": "^Actions upon reception of SIB19$",
+      "desc": "The system information that carries the satellite ephemeris and the NTN timing parameters"
+    },
+    {
+      "area": "Radio access",
+      "term": "Differential K_offset MAC CE",
+      "spec": "38.321",
+      "title": "^Differential Koffset MAC CE$",
+      "desc": "Updates the UE-specific scheduling offset"
+    },
+    {
+      "area": "Radio access",
+      "term": "Feeder link switchover",
+      "spec": "38.300",
+      "title": "^Switchover$",
+      "desc": "Moving the feeder link of an NTN payload from one NTN Gateway to another: soft switchover keeps both for a while, hard switchover connects to one at a time"
+    },
+    {
+      "area": "Radio access",
+      "term": "Satellite switch with re-synchronization",
+      "spec": "38.300",
+      "title": "^Satellite switch with re-synchronization$",
+      "desc": "A cell served by one satellite is taken over by the next without a handover"
+    },
+    {
+      "area": "Radio access",
+      "term": "NTN coverage enhancements",
+      "spec": "38.300",
+      "title": "^Support for NR NTN coverage enhancements$",
+      "desc": "Coverage enhancements for NR over satellite"
+    },
+    {
+      "area": "Radio access",
+      "term": "NTN TAI information (NGAP)",
+      "spec": "38.413",
+      "title": "^NR NTN TAI Information$",
+      "desc": "The tracking areas a satellite cell covers, signalled to the AMF"
+    },
+    {
+      "area": "Radio access",
+      "term": "IoT NTN (eMTC and NB-IoT)",
+      "spec": "36.300",
+      "title": "^Support for BL UEs, UEs in enhanced coverage and NB-IoT UEs over Non-Terrestrial Networks$",
+      "desc": "E-UTRA access over satellite for BL UEs, UEs in enhanced coverage and NB-IoT UEs"
+    },
+    {
+      "area": "System and NAS",
+      "term": "Satellite RAT types",
+      "spec": "23.501",
+      "title": "^Support of RAT types defined in 5GC for satellite access$",
+      "desc": "NR(LEO), NR(MEO), NR(GEO) and NR(OTHERSAT) distinguish satellite access in the 5GC"
+    },
+    {
+      "area": "System and NAS",
+      "term": "Network-verified UE location",
+      "spec": "23.501",
+      "title": "^Verification of UE location$",
+      "desc": "The network checks that the selected PLMN may serve the UE's location"
+    },
+    {
+      "area": "System and NAS",
+      "term": "Tracking areas for satellite access",
+      "spec": "23.501",
+      "title": "^Tracking Area handling for NR satellite access$",
+      "desc": "Tracking areas stay fixed on the ground while the cells move"
+    },
+    {
+      "area": "System and NAS",
+      "term": "Network selection for satellite access",
+      "spec": "23.501",
+      "title": "^Network selection for NR satellite access$",
+      "desc": "How the UE selects a PLMN offered over satellite"
+    },
+    {
+      "area": "System and NAS",
+      "term": "NAS over NTN",
+      "spec": "24.501",
+      "title": "^NAS over Non-Terrestrial Network$",
+      "desc": "5GS mobility and session management via a satellite NG-RAN cell"
+    },
+    {
+      "area": "System and NAS",
+      "term": "IoT NTN in the EPC",
+      "spec": "23.401",
+      "title": "^Introduction of satellite support for Cellular IoT$",
+      "desc": "Satellite RAT types, access selection and tracking areas for Cellular IoT"
+    },
+    {
+      "area": "System and NAS",
+      "term": "Satellite backhaul",
+      "spec": "23.501",
+      "title": "^Support for 5G Satellite Backhaul$|^Reporting of satellite backhaul to SMF$",
+      "desc": "A satellite link between the (R)AN and the 5GC, reported to the SMF; UPF on satellite from Rel-18"
+    },
+    {
+      "area": "System and NAS",
+      "term": "Discontinuous coverage",
+      "spec": "23.501",
+      "title": "^Support of discontinuous network coverage for satellite access$",
+      "desc": "Mobility management and power saving when satellite coverage comes and goes"
+    },
+    {
+      "area": "System and NAS",
+      "term": "UE-Satellite-UE communication",
+      "spec": "23.501",
+      "title": "^Support of UE-Satellite-UE communication$",
+      "desc": "IMS user plane handled on board, so two UEs under the same satellite talk without the ground"
+    },
+    {
+      "area": "System and NAS",
+      "term": "UE-Satellite-UE in IMS",
+      "spec": "23.228",
+      "title": "Support of UE-Satellite-UE communication in IMS$",
+      "desc": "The P-CSCFs of the two UEs decide whether to route the media through IMS-AGWs on board, with a ground fallback when the serving satellite changes"
+    },
+    {
+      "area": "System and NAS",
+      "term": "Store and Forward satellite operation",
+      "spec": "23.401",
+      "title": "^Support of Store and Forward Satellite operation$",
+      "desc": "Delay-tolerant service when the service link and the feeder link are not available at the same time"
+    },
+    {
+      "area": "System and NAS",
+      "term": "Store and Forward models: split MME or full EPC",
+      "spec": "23.401",
+      "title": "^Model A: Split MME architecture$",
+      "desc": "Annex O (informative): Model A splits the MME into an on-board part for S1 and NAS and a ground part for the other interfaces; Model B puts a full EPC in each satellite"
+    },
+    {
+      "area": "System and NAS",
+      "term": "Broadcast MBS over NTN",
+      "spec": "23.247",
+      "title": "^Support of Broadcast MBS Session over NR non-terrestrial networks$",
+      "desc": "Broadcast MBS sessions over NR satellite access"
+    },
+    {
+      "area": "Requirements, RF and operations",
+      "term": "Satellite access KPIs",
+      "spec": "22.261",
+      "title": "^KPIs for a 5G system with satellite access$",
+      "desc": "Stage 1 performance targets for 5G over satellite"
+    },
+    {
+      "area": "Requirements, RF and operations",
+      "term": "NTN operating bands",
+      "spec": "38.101-5",
+      "title": "^Operating bands$",
+      "desc": "Satellite bands for the UE: FR1-NTN, and FR2-NTN from Rel-19"
+    },
+    {
+      "area": "Requirements, RF and operations",
+      "term": "Satellite Access Node classes",
+      "spec": "38.108",
+      "title": "^Satellite Access Node classes$",
+      "desc": "RF classes of the Satellite Access Node: transparent payload, satellite gateway and gNB functions"
+    },
+    {
+      "area": "Requirements, RF and operations",
+      "term": "Management of NTN",
+      "spec": "28.540",
+      "title": "^Management of NTN$",
+      "desc": "Network resource model requirements for managing NTN"
+    },
+    {
+      "area": "Requirements, RF and operations",
+      "term": "Satellite access charging",
+      "spec": "32.255",
+      "title": "^Satellite access charging$",
+      "desc": "Charging information that identifies satellite access in the 5G data connectivity domain"
+    }
+  ],
+  "background": [
+    {
+      "spec": "38.811",
+      "title": "Study on New Radio (NR) to support non-terrestrial networks",
+      "rel": 15
+    },
+    {
+      "spec": "38.821",
+      "title": "Solutions for NR to support Non-Terrestrial Networks (NTN)",
+      "rel": 16
+    },
+    {
+      "spec": "22.822",
+      "title": "Study on using satellite access in 5G",
+      "rel": 16
+    },
+    {
+      "spec": "23.737",
+      "title": "Study on architecture aspects for using satellite access in 5G",
+      "rel": 16
+    },
+    {
+      "spec": "36.763",
+      "title": "Study on Narrow-Band Internet of Things (NB-IoT) / enhanced Machine Type Communication (eMTC) support for Non-Terrestrial Networks (NTN)",
+      "rel": 17
+    },
+    {
+      "spec": "38.863",
+      "title": "Non-terrestrial networks (NTN) related RF and co-existence aspects",
+      "rel": 17
+    },
+    {
+      "spec": "38.882",
+      "title": "Study on requirements and use cases for network verified UE location for Non-Terrestrial-Networks (NTN) in NR",
+      "rel": 18
+    },
+    {
+      "spec": "23.700-28",
+      "title": "Study on integration of satellite components in the 5G architecture; Phase 2",
+      "rel": 18
+    },
+    {
+      "spec": "22.865",
+      "title": "Study on satellite access - Phase 3",
+      "rel": 19
+    },
+    {
+      "spec": "23.700-29",
+      "title": "Study on integration of satellite components in the 5G architecture; Phase 3",
+      "rel": 19
+    }
+  ]
+}

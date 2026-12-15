@@ -1,0 +1,17 @@
+{
+  "version": "0.10.0",
+  "label": "P2 · App enablement map and citations",
+  "history": [
+    { "version": "0.1.0", "label": "PoC · 5G Core", "date": "2026-10-28" },
+    { "version": "0.2.0", "label": "P1 · poster-level coverage", "date": "2026-10-28" },
+    { "version": "0.3.0", "label": "P2 · clause index in every release", "date": "2026-10-28" },
+    { "version": "0.4.0", "label": "P2 · interface matrix and 4G → 5G view", "date": "2026-10-28" },
+    { "version": "0.5.0", "label": "P2 · release changes", "date": "2026-10-29" },
+    { "version": "0.6.0", "label": "P2 · full-text search", "date": "2026-10-29" },
+    { "version": "0.7.0", "label": "P2 · every TS of the 21 to 38 series", "date": "2026-10-30" },
+    { "version": "0.8.0", "label": "P2 · NTN and satellite access", "date": "2026-11-02" },
+    { "version": "0.9.0", "label": "P2 · NTN deployment options", "date": "2026-11-03" },
+    { "version": "0.9.1", "label": "P2 · NTN links through the satellite system", "date": "2026-11-03" },
+    { "version": "0.10.0", "label": "P2 · App enablement map and citations", "date": "2026-11-06" }
+  ]
+}

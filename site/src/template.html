@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3GPP Spec Atlas</title>
+<style>/*__STYLES__*/</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <button class="icon-btn nav-toggle" id="navToggle" aria-label="Show navigator" title="Navigator">
+      <svg viewBox="0 0 20 20" width="18" height="18"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+    </button>
+    <a class="brand" href="#/" aria-label="3GPP Spec Atlas home">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+        <rect x="1" y="1" width="30" height="30" rx="8" class="logo-bg"/>
+        <path d="M7 16h18" class="logo-bus"/>
+        <path d="M11 9v7M16 9v7M21 9v7M13.5 23v-7M18.5 23v-7" class="logo-stub"/>
+        <circle cx="11" cy="9" r="2.2" class="logo-node"/><circle cx="16" cy="9" r="2.2" class="logo-node"/><circle cx="21" cy="9" r="2.2" class="logo-node"/>
+        <circle cx="13.5" cy="23" r="2.2" class="logo-node"/><circle cx="18.5" cy="23" r="2.2" class="logo-node"/>
+      </svg>
+      <span class="brand-text"><b>3GPP Spec Atlas<span class="brand-ver" id="brandVer"></span></b><small>5GS · EPS · IMS · CS · RAN · ETSI PDFs · Rel-15 → Rel-19</small></span>
+    </a>
+    <button class="search-trigger" id="searchBtn" type="button">
+      <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M13 13l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <span>Search specs, functions, interfaces, clauses…</span>
+      <kbd>Ctrl K</kbd>
+    </button>
+    <div class="rel-wrap">
+      <span class="rel-label">Release</span>
+      <div class="rel-switch" id="relSwitch" role="radiogroup" aria-label="Release"></div>
+    </div>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle light or dark theme" title="Theme">
+      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="6.5" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M10 3.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg>
+    </button>
+  </header>
+
+  <aside class="nav" id="nav">
+    <div class="tabs" role="tablist" id="navTabs">
+      <button role="tab" data-tab="specs">Specs</button>
+      <button role="tab" data-tab="nfs">Functions</button>
+      <button role="tab" data-tab="ifs">Interfaces</button>
+    </div>
+    <div class="nav-filter"><input id="navFilter" type="search" placeholder="Filter this list" autocomplete="off"></div>
+    <div class="nav-body" id="navBody"></div>
+  </aside>
+
+  <main class="stage">
+    <section class="map-wrap" id="mapWrap">
+      <div class="map-toolbar">
+        <div class="seg views" id="viewSeg" role="radiogroup" aria-label="Architecture map"></div>
+        <div class="tb-left">
+          <div class="seg" id="layoutSeg" role="radiogroup" aria-label="Canvas">
+            <button data-go="layout:map" title="Architecture map">Map</button>
+            <button data-go="layout:matrix" title="Which reference point joins each pair of functions on this map">Matrix</button>
+            <button data-go="layout:evo" title="EPS and 2G/3G counterparts of 5GS functions, reference points and identifiers">4G → 5G</button>
+            <button data-go="layout:chg" title="What each release added: functions, reference points, specifications and clauses">Changes</button>
+          </div>
+          <div class="seg" id="modeSeg" role="radiogroup" aria-label="Representation">
+            <button data-mode="sba" title="Service-based representation">Service-based</button>
+            <button data-mode="rp" title="Reference point representation">Reference points</button>
+          </div>
+        </div>
+        <div class="map-hint" id="mapHint"></div>
+        <div class="zoom">
+          <button class="icon-btn sm" data-zoom="out" aria-label="Zoom out">−</button>
+          <button class="icon-btn sm" data-zoom="in" aria-label="Zoom in">+</button>
+          <button class="icon-btn sm" data-zoom="fit" aria-label="Fit map" title="Fit">⤢</button>
+        </div>
+      </div>
+      <svg id="map" role="img" aria-label="Architecture map"></svg>
+      <div class="alt-view" id="altView" hidden></div>
+      <div class="legend" id="legend"></div>
+      <div class="tip" id="tip" hidden></div>
+    </section>
+    <section class="graph-wrap">
+      <div class="panel-head"><h2>Relations</h2><span id="graphTitle"></span><button class="icon-btn sm graph-toggle" id="graphToggle" aria-label="Collapse the relations panel" title="Collapse or expand">▾</button></div>
+      <svg id="graph" role="img" aria-label="Relations of the selected item"></svg>
+    </section>
+  </main>
+
+  <aside class="inspector" id="inspector" aria-live="polite"></aside>
+
+  <footer class="status">
+    <nav class="crumbs" id="crumbs" aria-label="Breadcrumb"></nav>
+    <span class="status-meta" id="statusMeta"></span>
+  </footer>
+</div>
+
+<div class="palette" id="palette" hidden>
+  <div class="palette-box" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="palette-input">
+      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M13 13l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <input id="q" type="text" placeholder="Try “slice admission”, “N4”, “SUCI”, “29.512”, “PDU session establishment”" autocomplete="off" spellcheck="false">
+      <span class="palette-rel" id="paletteRel"></span>
+    </div>
+    <div class="results" id="results"></div>
+    <div class="palette-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Ctrl</kbd>+<kbd>Enter</kbd> open PDF at page</span><span><kbd>Esc</kbd> close</span></div>
+  </div>
+</div>
+
+<div class="boot" id="boot" role="status">Unpacking the index…</div>
+
+<script id="atlas-data" type="application/octet-stream" data-encoding="gzip+base64">/*__DATA__*/</script>
+<script>/*__CHANGES__*/</script>
+<script>/*__FULLTEXT__*/</script>
+<script>/*__APP__*/</script>
+</body>
+</html>

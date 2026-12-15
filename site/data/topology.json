@@ -1,0 +1,19 @@
+{
+  "note": "Architecture maps of the atlas. Each file in data/maps/ holds one map: node positions plus the functions and reference points it introduces. A function or reference point used by several maps is defined once (where it first appears in the order below) and only placed elsewhere. Endpoints follow the reference point definitions in the Stage 2 specifications named in each map's 'source'. 'since' is derived by the build from TS 23.501 where it defines the item; 'pre' marks items that already existed before Rel-15.",
+  "maps": ["5gc", "ran", "n3gpp", "eps", "ims", "cs", "ntn", "app"],
+  "domains": [
+    { "id": "access", "label": "Access & mobility" },
+    { "id": "session", "label": "Session & user plane" },
+    { "id": "data", "label": "Subscriber data & authentication" },
+    { "id": "policy", "label": "Policy & charging" },
+    { "id": "slicing", "label": "Network slicing" },
+    { "id": "exposure", "label": "Exposure & applications" },
+    { "id": "analytics", "label": "Analytics" },
+    { "id": "location", "label": "Location" },
+    { "id": "infra", "label": "SBA infrastructure" },
+    { "id": "ims", "label": "IMS session control" },
+    { "id": "media", "label": "Media & interworking" },
+    { "id": "cs", "label": "Circuit-switched core" },
+    { "id": "ntn", "label": "Satellite access (NTN)" }
+  ]
+}
