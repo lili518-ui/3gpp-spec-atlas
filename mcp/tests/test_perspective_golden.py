@@ -1,8 +1,8 @@
 """The Python search perspectives must match the page's AtlasPerspective module.
 
 The test takes the module and the tokenizer (stem, tokens, textOf) out of index.html, runs them in Node
-on sampled clauses and queries, and compares classification, system detection, query expansion and the
-ranking of real candidate lists with atlas_core.perspective.
+on sampled clauses and queries, and compares classification, system detection, query expansion, system
+words, service names, demotions and the ranking of real candidate lists with atlas_core.perspective.
 """
 
 from __future__ import annotations
@@ -22,7 +22,8 @@ from conftest import PAGE
 
 NODE = shutil.which("node")
 QUERIES = ["PDU session", "registration", "IMS registration", "attach", "RRC setup", "PFCP session establishment",
-           "handover", "QoS flow", "paging", "authentication", "extended DRX", "SIP INVITE", "routing area update", "NG setup"]
+           "handover", "QoS flow", "paging", "authentication", "extended DRX", "SIP INVITE", "routing area update", "NG setup",
+           "UE authentication", "Nsmf PDU session", "5G registration", "EPS attach", "IMS", "context transfer"]
 
 
 def _lift(code: str, name: str) -> str:
@@ -56,6 +57,10 @@ def test_perspectives_match_page_js(atlas, tmp_path):
     clauses = [list(x) for x in rng.sample(rows, min(600, len(rows)))] + [
         ["38.331", "", "– RRCSetup", "6.2.2"], ["23.501", "5.7.1.1", "QoS Flow", ""], ["24.501", "8.2.6", "Registration request", ""],
         ["33.128", "6.2.3.2.2", "PDU session establishment", ""], ["22.261", "6.1", "Network slicing", ""], ["24.501", "1", "Scope", ""],
+        ["29.509", "5.2", "Nausf_UEAuthentication Service", ""], ["29.502", "6.1", "Nsmf_PDUSession Service API", ""],
+        ["29.518", "5.2.2.2", "Namf_Communication_UEContextTransfer service operation", ""],
+        ["33.501", "14.1.2", "Nausf_UEAuthentication service", ""], ["29.524", "4.3.2", "Mapping between Nsmf_PDUSession service causes", ""],
+        ["33.501", "U", "(informative): Primary authentication using EAP-TTLS in SNPN", ""], ["23.228", "5.2.2", "Registration flows", ""],
     ]
     P = Perspectives(data["persp"], lambda s: meta[s])
     cand_sets = []
@@ -82,6 +87,12 @@ def test_perspectives_match_page_js(atlas, tmp_path):
         "  detect: queries.map((q) => X.detect(q)),\n"
         "  expand: queries.map((q) => X.expand(q)),\n"
         "  names: queries.map((q) => AtlasPerspective.nameScore('– RRCSetupRequest', q)),\n"
+        "  demote: clauses.map(([, , t]) => X.demotion(t)),\n"
+        "  free: queries.map((q) => P.systems.map((sys) => X.systemFree(q, sys))),\n"
+        "  freeScore: queries.flatMap((q) => P.systems.map((sys) => X.systemFree(q, sys)).filter(Boolean)\n"
+        "    .flatMap((sf) => clauses.map(([, , t], i) => X.systemFreeScore(20 + i / 7, t, sf, q)))),\n"
+        "  svc: clauses.map(([s, n, t]) => X.serviceWords(s, n, t)),\n"
+        "  svcScore: queries.map((q) => clauses.map(([s, n, t]) => X.serviceScore(X.serviceWords(s, n, t), q))),\n"
         "  rank: sets.map(([q, c]) => X.rank(c, X.detect(q).system).map((g) => [g.id, g.hits.map((h) => [h.s, h.n, h.dup, h.score])])),\n"
         "};\nprocess.stdout.write(JSON.stringify(out));\n"
     )
@@ -97,6 +108,14 @@ def test_perspectives_match_page_js(atlas, tmp_path):
     assert [P.detect(q) for q in QUERIES] == js["detect"]
     assert [P.expand(q) for q in QUERIES] == js["expand"]
     assert [name_score("– RRCSetupRequest", q) for q in QUERIES] == js["names"]
+    assert [P.demotion(t) for _s, _n, t, _u in clauses] == js["demote"]
+    systems = data["persp"]["systems"]
+    assert [[P.system_free(q, sys) for sys in systems] for q in QUERIES] == js["free"]
+    assert [P.system_free_score(20 + i / 7, t, sf, q) for q in QUERIES for sf in (P.system_free(q, sys) for sys in systems) if sf
+            for i, (_s, _n, t, _u) in enumerate(clauses)] == js["freeScore"]
+    assert [P.service_words(s, n, t) for s, n, t, _u in clauses] == js["svc"]
+    assert [[P.service_score(P.service_words(s, n, t), q) for s, n, t, _u in clauses] for q in QUERIES] == js["svcScore"]
+    assert sum(1 for w in js["svc"] if w) >= 3  # the service-name titles above, in Service APIs
     py_rank = [[[g["id"], [[h["s"], h["n"], h["dup"], h["score"]] for h in g["hits"]]] for g in P.rank(c, P.detect(q)["system"])]
                for q, c in cand_sets]
     assert py_rank == js["rank"]

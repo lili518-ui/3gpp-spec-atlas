@@ -13,6 +13,10 @@ from typing import Callable
 from .text import text_of
 
 
+# Words of a camel-case name, as the page's /[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+/g: UEAuthentication is UE, Authentication.
+_CAMEL = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+")
+
+
 def compact(s: str) -> str:
     return re.sub(r"[^a-z0-9]", "", str(s).lower())
 
@@ -58,6 +62,8 @@ class Perspectives:
         self.phrases = [(sys, [text_of(x) for x in P["queryPhrases"].get(sys, [])]) for sys in P["systems"]]
         self.label = {p["id"]: p["label"] for p in P["perspectives"]}
         self.expansions = [(text_of(a), text_of(b)) for a, b in P.get("expand", [])]
+        self.demotes = [(re.compile(d["title"], re.I), d.get("weight", 0)) for d in P.get("demote", [])]
+        self.svc = re.compile(P["serviceName"]["pattern"]) if P.get("serviceName") else None
         self._sys: dict[str, str | None] = {}
 
     def spec_system(self, s: str) -> str | None:
@@ -122,6 +128,60 @@ class Perspectives:
             return 0
         return self.P["systemAdjust"]["match"] if sys == system else self.P["systemAdjust"]["other"]
 
+    def demotion(self, t: str) -> float:
+        """Weight added in every perspective for titles such as informative annexes."""
+        return sum(w for rx, w in self.demotes if rx.search(t or ""))
+
+    def system_free(self, q: str, system: str) -> list[str] | None:
+        """The query without the words that only name its system ("IMS registration" in IMS specs is
+        "registration"), or None when it has none of them or nothing else."""
+        names = {text_of(w).strip() for w in self.P.get("systemNames", {}).get(system, [])}
+        toks = [t for t in text_of(q).strip().split(" ") if t]
+        rest = [t for t in toks if t not in names]
+        return rest if rest and len(rest) < len(toks) else None
+
+    def system_free_score(self, sc: float, title: str, sf: list[str], q: str) -> float:
+        """The score of a title hit of that shorter query, sc: a match of every query word but not of the
+        phrase, so the phrase and exact-title bonuses go, the dropped words count, less systemNamePenalty."""
+        x, p = text_of(title), " ".join(sf)
+        n = len([t for t in text_of(q).strip().split(" ") if t])
+        if (" " + p) in x:
+            sc -= 8
+        if x.strip() == p:
+            sc -= 8
+        return sc + 10 * (n - len(sf)) - self.P.get("systemNamePenalty", 0)
+
+    def service_words(self, s: str, n: str, t: str) -> list[list[str]] | None:
+        """SBI service names in a clause title, each as its words: Nausf_UEAuthentication_Authenticate is
+        ausf, ue, authentication, authenticate. None when the title names no service or the clause is
+        not in one of serviceName's perspectives."""
+        if not self.svc or "_" not in (t or ""):
+            return None
+        found = list(self.svc.finditer(t))
+        if not found:
+            return None
+        r = self.classify(s, n, t, "")
+        if not r or r["p"] not in self.P["serviceName"].get("perspectives", []):
+            return None
+        out = []
+        for m in found:
+            nf, *parts = m.group(0).split("_")
+            words = [nf[1:]] + [w for x in parts for w in _CAMEL.findall(x)]
+            out.append([w for w in text_of(" ".join(words)).strip().split(" ") if w])
+        return out or None
+
+    def service_score(self, names: list[list[str]] | None, q: str) -> float:
+        """A title whose service name holds every query word: base, plus span times the share of the
+        name's words that the query covers."""
+        toks = list(dict.fromkeys(t for t in text_of(q).strip().split(" ") if t))
+        if not names or not toks:
+            return 0
+        sn, best = self.P["serviceName"], 0
+        for w in names:
+            if all(t in w for t in toks):
+                best = max(best, sn["base"] + sn["span"] * min(1, len(toks) / len(w)))
+        return best
+
     def rank(self, cands: list[dict], system: str | None, per: int | None = None, per_spec: int | None = None,
              perspectives: list[str] | None = None) -> list[dict]:
         """Candidates {s, n, t, p, up, sc, via}: each perspective keeps its best few hits; clauses of one
@@ -134,7 +194,7 @@ class Perspectives:
             r = self.classify(c["s"], c.get("n"), c.get("t"), c.get("up"))
             if not r or (want and r["p"] not in want):
                 continue
-            score = c["sc"] + r["w"] + self.adjust(c["s"], system)
+            score = c["sc"] + r["w"] + self.adjust(c["s"], system) + self.demotion(c.get("t"))
             g = groups.setdefault(r["p"], {})
             key = f"{c['s']}|{norm_title(c.get('t') or '')}"
             e = g.get(key)

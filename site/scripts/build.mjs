@@ -46,6 +46,17 @@ const perspectives = readJson(path.join(projectDir, 'data/perspectives.json'));
   }
   for (const r of perspectives.specSystem) if (!perspectives.systems.includes(r.system)) bad.push(`specSystem: unknown system ${r.system}`);
   if (!perspectives.systems.includes(perspectives.defaultSystem)) bad.push(`unknown defaultSystem ${perspectives.defaultSystem}`);
+  for (const [k, d] of (perspectives.demote || []).entries()) {
+    try { new RegExp(d.title); } catch (e) { bad.push(`demote ${k}: title ${e.message}`); }
+    if (typeof d.weight !== 'number') bad.push(`demote ${k}: weight must be a number`);
+  }
+  for (const s of Object.keys(perspectives.systemNames || {})) if (!perspectives.systems.includes(s)) bad.push(`systemNames: unknown system ${s}`);
+  if (perspectives.systemNames && typeof perspectives.systemNamePenalty !== 'number') bad.push('systemNamePenalty must be a number');
+  if (perspectives.serviceName) {
+    const { pattern, base, span } = perspectives.serviceName;
+    try { new RegExp(pattern, 'g'); } catch (e) { bad.push(`serviceName: pattern ${e.message}`); }
+    if (typeof base !== 'number' || typeof span !== 'number') bad.push('serviceName: base and span must be numbers');
+  }
   if (bad.length) throw new Error(`data/perspectives.json: ${bad.join('; ')}`);
 }
 const listings = readJson(path.join(workDir, 'cache/etsi/listings/versions.json'));

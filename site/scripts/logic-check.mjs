@@ -683,6 +683,15 @@ if (data.persp) {
   expect(/all systems/.test(p.head), 'the “Any system” choice turns the weighting off');
   p = await persp('RRC setup', 'auto', 17);
   expect(p.groups['Messages and IEs']?.some((x) => x.includes('RRCSetup')), 'ASN.1 messages such as RRCSetup appear under Messages and IEs');
+  // Ranking fixes after the owner's review of the eval set (v0.11.1).
+  p = await persp('authentication');
+  expect(p.groups.Security?.[0]?.includes('§6.1 ') && !p.groups.Security.some((x) => /\(informative\)/.test(x)),
+    `informative annexes no longer lead: “authentication” security starts with 33.501 §6.1: ${p.groups.Security?.[0]?.slice(0, 50)}`);
+  expect(p.groups['Service APIs']?.some((x) => x.includes('Nausf_UEAuthentication')),
+    `SBI service names are split into words: “authentication” finds Nausf_UEAuthentication: ${(p.groups['Service APIs'] || []).map((x) => x.slice(0, 30)).join(' / ')}`);
+  p = await persp('IMS registration');
+  expect(p.groups.Procedures?.some((x) => x.includes('23.228') && x.includes('§5.2.2 ')),
+    `a word that only names the system counts as matched in its specs: “IMS registration” finds 23.228 §5.2.2 Registration flows: ${p.groups.Procedures?.[0]?.slice(0, 50)}`);
   // Exact names still lead with their function or reference point.
   for (const [q, want] of [['AMF', 'AMF'], ['N4', 'N4']]) {
     await persp(q);

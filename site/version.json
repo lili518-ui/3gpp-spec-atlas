@@ -1,6 +1,6 @@
 {
-  "version": "0.11.0",
-  "label": "P2 · Search perspectives",
+  "version": "0.11.1",
+  "label": "P2 · Search perspective ranking fixes",
   "history": [
     { "version": "0.1.0", "label": "PoC · 5G Core", "date": "2026-10-28" },
     { "version": "0.2.0", "label": "P1 · poster-level coverage", "date": "2026-10-28" },
@@ -13,6 +13,7 @@
     { "version": "0.9.0", "label": "P2 · NTN deployment options", "date": "2026-11-03" },
     { "version": "0.9.1", "label": "P2 · NTN links through the satellite system", "date": "2026-11-03" },
     { "version": "0.10.0", "label": "P2 · App enablement map and citations", "date": "2026-11-06" },
-    { "version": "0.11.0", "label": "P2 · Search perspectives", "date": "2026-12-15" }
+    { "version": "0.11.0", "label": "P2 · Search perspectives", "date": "2026-12-15" },
+    { "version": "0.11.1", "label": "P2 · Search perspective ranking fixes", "date": "2026-12-16" }
   ]
 }
