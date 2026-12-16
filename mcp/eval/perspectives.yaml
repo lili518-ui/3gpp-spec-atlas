@@ -2,11 +2,15 @@
 # A gold entry "TS CLAUSE" matches that clause or any clause below it; "TS =TITLE" matches an
 # unnumbered entry (an ASN.1 definition) by title. Any one gold entry in the top 3 of the
 # perspective counts as a hit. Clause numbers were checked against the Rel-17 clause lists.
-# Drafted by Claude; `reviewed: false` until Li checks the choice of clauses.
-reviewed: false
+# Drafted by Claude; reviewed by Li on 2026-12-16 in a review sheet. The gold clauses are the preferred
+# answer for each perspective: other clauses in the top 3 may be acceptable, but the gold ones fit best.
+# `review: confirmed` topics were checked row by row (36 pairs, all accepted as they are);
+# `review: skimmed` topics were read over without objection (22 pairs).
+reviewed: true
 release: 17
 topics:
   - query: PDU session
+    review: confirmed
     system: 5GS
     gold:
       architecture: ["23.501 5.6"]
@@ -17,6 +21,7 @@ topics:
       policy_charging: ["23.503 6.4", "32.255 5.2.2.2", "32.255 5.2.1.3"]
 
   - query: PDU session establishment
+    review: confirmed
     system: 5GS
     gold:
       procedures: ["23.502 4.3.2"]
@@ -25,6 +30,7 @@ topics:
       policy_charging: ["32.255 5.2.2.2.2"]
 
   - query: registration
+    review: confirmed
     system: 5GS
     gold:
       architecture: ["23.501 5.3.2"]
@@ -33,6 +39,7 @@ topics:
       encoding: ["24.501 8.2.6", "24.501 8.2.7", "24.501 8.2.8", "24.501 8.2.9"]
 
   - query: service request
+    review: confirmed
     system: 5GS
     gold:
       procedures: ["23.502 4.2.3"]
@@ -40,6 +47,7 @@ topics:
       encoding: ["24.501 8.2.16", "24.501 8.2.17", "24.501 8.2.18"]
 
   - query: handover
+    review: confirmed
     system: 5GS
     gold:
       architecture: ["38.300 9.2.3"]
@@ -49,6 +57,7 @@ topics:
       encoding: ["38.413 9.2.3", "38.423 9.1.1", "38.331 =HandoverCommand", "38.331 =HandoverPreparationInformation"]
 
   - query: QoS flow
+    review: confirmed
     system: 5GS
     gold:
       architecture: ["23.501 5.7"]
@@ -56,6 +65,7 @@ topics:
       encoding: ["24.501 9.11.4.12", "24.501 9.11.4.13"]
 
   - query: network slicing
+    review: confirmed
     system: 5GS
     gold:
       requirements: ["22.261 6.1"]
@@ -63,6 +73,7 @@ topics:
       protocol: ["24.501 4.6"]
 
   - query: paging
+    review: confirmed
     system: 5GS
     gold:
       architecture: ["38.300 9.2.5"]
@@ -70,6 +81,7 @@ topics:
       encoding: ["38.413 9.2.4.1", "38.331 =Paging"]
 
   - query: authentication
+    review: confirmed
     system: 5GS
     gold:
       security: ["33.501 6.1"]
@@ -78,18 +90,21 @@ topics:
       service_api: ["29.509 5.2", "29.509 6.1"]
 
   - query: RRC setup
+    review: skimmed
     system: 5GS
     gold:
       protocol: ["38.331 5.3.3"]
       encoding: ["38.331 =RRCSetup", "38.331 =RRCSetupRequest", "38.331 =RRCSetupComplete"]
 
   - query: NG setup
+    review: skimmed
     system: 5GS
     gold:
       protocol: ["38.413 8.7.1"]
       encoding: ["38.413 9.2.6"]
 
   - query: PFCP session establishment
+    review: skimmed
     system: 5GS
     gold:
       procedures: ["23.502 4.4.1.2"]
@@ -97,18 +112,21 @@ topics:
       encoding: ["29.244 7.5.2", "29.244 7.5.3"]
 
   - query: extended DRX
+    review: skimmed
     system: 5GS
     gold:
       protocol: ["24.501 5.3.16", "38.304 7"]
       encoding: ["24.501 9.11.3.26A"]
 
   - query: SMS over NAS
+    review: skimmed
     system: 5GS
     gold:
       architecture: ["23.501 4.4.2", "23.501 5.16.2"]
       procedures: ["23.502 4.13.3"]
 
   - query: emergency services
+    review: skimmed
     system: 5GS
     gold:
       architecture: ["23.501 5.16.4"]
@@ -116,29 +134,34 @@ topics:
       protocol: ["24.501 5.5.1.2.6", "24.501 5.3.12", "24.501 5.6.1.6"]
 
   - query: IMS registration
+    review: confirmed
     system: IMS
     gold:
       procedures: ["23.228 5.2.2"]
       protocol: ["24.229 5.1.1"]
 
   - query: satellite access
+    review: skimmed
     system: 5GS
     gold:
       architecture: ["23.501 5.4.11", "38.300 16.14"]
       protocol: ["24.501 4.23"]
 
   - query: RedCap
+    review: skimmed
     system: 5GS
     gold:
       architecture: ["38.300 16.13", "23.501 5.41"]
 
   - query: URSP
+    review: skimmed
     system: 5GS
     gold:
       policy_charging: ["23.503 6.6.2"]
       protocol: ["24.526 4.2", "24.501 6.2.9"]
 
   - query: attach
+    review: skimmed
     system: EPS
     gold:
       procedures: ["23.401 5.3.2"]

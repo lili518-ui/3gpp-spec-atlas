@@ -193,6 +193,8 @@ tests/       unit tests, citation and perspective golden tests
 | Out-of-scope, 30 queries | 100% honest | 100% |
 | Identifier guard | 100% | 100% |
 | Perspectives, 20 topics: gold clause in its perspective's top 3 | ≥ 80% | 95% (55/58; 33% top 3, 55% top 10 with the 0.1 flat search) |
+| Perspectives: gold clause ranked first (reported, not gated) | — | 83% (48/58) |
+| Perspectives, the 36 pairs the owner confirmed row by row | — | 33/36 top 3, 27/36 first |
 | Perspectives: 2G/3G-era hits for 5GS topics | 0 | 0 (10 with the 0.1 flat search) |
 | p95 latency (warm) | ≤ 100 ms | about 70 ms |
 | Cold start (open database) | ≤ 2 s | about 0.1 s |

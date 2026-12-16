@@ -48,7 +48,7 @@ A query is now also answered **by perspective**: the best clauses for each angle
 
 ## Results
 
-The evaluation set `mcp/eval/perspectives.yaml` has 20 topics (PDU session, registration, handover, RRC setup, PFCP session establishment, IMS registration, attach and others) with gold clauses for 58 topic-perspective pairs, all checked to exist in Rel-17. It is marked `reviewed: false` until the owner has reviewed it.
+The evaluation set `mcp/eval/perspectives.yaml` has 20 topics (PDU session, registration, handover, RRC setup, PFCP session establishment, IMS registration, attach and others) with gold clauses for 58 topic-perspective pairs, all checked to exist in Rel-17. The owner reviewed it on 2026-12-16: 36 pairs were checked row by row and accepted as they are, and the other 22 were read over without objection. The gold clauses are the preferred answer: other clauses in the top 3 may be acceptable, but the gold ones fit best. So the evaluation also reports how often a gold clause is ranked first.
 
 | Measure (Rel-17) | Before (0.10.0 search) | After |
 |---|---|---|
@@ -58,7 +58,9 @@ The evaluation set `mcp/eval/perspectives.yaml` has 20 topics (PDU session, regi
 
 The three misses: for "authentication", TS 33.501 Annex U ranks above §6.1 (security) and the `Nausf_UEAuthentication` service is not split into words (service APIs); for "IMS registration", TS 23.228 §5.2 ranks above the gold §5.2.2 flows (procedures).
 
-The gold answers were drafted together with the rules, so these scores are in-sample. They become a real measure once the owner has reviewed the gold answers and added held-out topics.
+A gold clause is ranked first for 48 of the 58 pairs (83%), and for 27 of the 36 pairs checked row by row. The owner confirmed that the three misses above are search errors, not gold errors.
+
+The gold answers were drafted together with the rules, so these scores are still in-sample. Held-out topics, written before the rules are tuned on them, would make them a real measure.
 
 **Speed.** In the browser, a warm search takes 35–62 ms (37–43 ms for the same queries in 0.10.0); the first search of a session takes about 280 ms (206 ms) because it also builds the index of ASN.1 names. MCP p95 latency is about 70 ms, under the 100 ms target.
 

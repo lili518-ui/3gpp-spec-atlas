@@ -75,18 +75,25 @@ def run(atlas: Atlas, verbose: bool = False) -> dict:
     # Perspectives: for each topic, does each perspective's top 3 hold one of its gold clauses?
     if atlas.persp and (EVAL / "perspectives.yaml").exists():
         pe = yaml.safe_load((EVAL / "perspectives.yaml").read_text(encoding="utf-8"))
-        ok, total, noise, fails = 0, 0, 0, []
+        # The gold clauses are the preferred answer, so top1 (a gold clause ranked first) is reported too;
+        # only top3 is gated. "confirmed" counts the pairs the owner checked row by row.
+        ok, top1, total, noise, fails = 0, 0, 0, 0, []
+        conf = {"cases": 0, "top3": 0, "top1": 0}
         for t in pe["topics"]:
             r = atlas.explore(t["query"], pe["release"])
             by = {g["perspective"]: g["hits"] for g in r["results"]}
             noise += sum(1 for g in r["results"] for h in g["hits"] if h.get("system") == "2G/3G")
             for p, golds in t["gold"].items():
-                total += 1
-                hit = any(_gold_match(h, g) for h in by.get(p, []) for g in golds)
-                ok += hit
+                hits = by.get(p, [])
+                hit = any(_gold_match(h, g) for h in hits for g in golds)
+                first = bool(hits) and any(_gold_match(hits[0], g) for g in golds)
+                total, ok, top1 = total + 1, ok + hit, top1 + first
+                if t.get("review") == "confirmed":
+                    conf = {"cases": conf["cases"] + 1, "top3": conf["top3"] + hit, "top1": conf["top1"] + first}
                 if not hit:
-                    fails.append((t["query"], p, [f"{h['ts']} {h.get('clause')}" for h in by.get(p, [])]))
+                    fails.append((t["query"], p, [f"{h['ts']} {h.get('clause')}" for h in hits]))
         out["perspectives"] = {"topics": len(pe["topics"]), "cases": total, "top3": ok, "rate": ok / total, "target": 0.8,
+                               "top1": top1, "confirmed": f"{conf['top3']}/{conf['cases']} top3, {conf['top1']}/{conf['cases']} top1",
                                "legacy_hits": noise, "fails": fails}
 
     guard = ["302720123456789", "IMSI 302720123456789", "imei 35693803564380", "3027201234567890"]
