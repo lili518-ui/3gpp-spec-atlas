@@ -2,6 +2,16 @@
 
 Each released version is a separate file in the build folder (`3gpp-atlas-v<version>.html`); earlier versions are never overwritten.
 
+## 0.11.1 · P2 · Search perspective ranking fixes · 2026-12-16
+
+Three ranking fixes in the By perspective block, for the misses the owner confirmed when reviewing the evaluation set. The maps, the inspector, cross-references and the other search sections are unchanged, and the page data only differs in `persp`, which gains four settings. See [docs/p2-search-perspectives.md](docs/p2-search-perspectives.md#0111-ranking-fixes-after-the-review).
+- **Informative annexes rank lower:** a clause titled "(informative) …" loses 3 points in every perspective. "authentication" now starts its Security group with TS 33.501 §6.1 instead of Annexes U and B.
+- **SBI service names are split into words:** `Nausf_UEAuthentication` is read as "ausf ue authentication", so "authentication" finds the AUSF and UDM authentication services of TS 29.509 and 29.503 under Service APIs. This applies only to clauses in Service APIs.
+- **A word that only names the system counts as matched in that system's specs:** "IMS registration" also finds "Registration flows" (TS 23.228 §5.2.2) in an IMS spec. Such a hit ranks below one whose title names the system itself.
+- **Accuracy:** the gold clause is in the top 3 of its perspective for all 58 topic-perspective pairs (55 in 0.11.0) and first for 50 (48). 152 of the 160 perspective groups of the 20 evaluation topics are unchanged.
+- **Figures:** searches take as long as in 0.11.0: warm searches 29–69 ms, the first search of a session 229–278 ms (200–282 ms for 0.11.0 in the same run).
+- **Checks:** 193 functional checks (was 190), one for each fix.
+
 ## 0.11.0 · P2 · Search perspectives · 2026-12-15
 
 Search now also answers a query by perspective, the same way as the new `atlas_explore` tool of Atlas MCP 0.2.0. Nothing else changes: the maps, the inspector, cross-references and the other search sections are as in 0.10.0, and the page data only gains `persp`. See [docs/p2-search-perspectives.md](docs/p2-search-perspectives.md).

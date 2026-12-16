@@ -1,4 +1,4 @@
-# P2 · Search perspectives (page 0.11.0, Atlas MCP 0.2.0)
+# P2 · Search perspectives (page 0.11.0–0.11.1, Atlas MCP 0.2.0–0.2.1)
 
 ## Why
 
@@ -48,19 +48,33 @@ A query is now also answered **by perspective**: the best clauses for each angle
 
 ## Results
 
-The evaluation set `mcp/eval/perspectives.yaml` has 20 topics (PDU session, registration, handover, RRC setup, PFCP session establishment, IMS registration, attach and others) with gold clauses for 58 topic-perspective pairs, all checked to exist in Rel-17. It is marked `reviewed: false` until the owner has reviewed it.
+The evaluation set `mcp/eval/perspectives.yaml` has 20 topics (PDU session, registration, handover, RRC setup, PFCP session establishment, IMS registration, attach and others) with gold clauses for 58 topic-perspective pairs, all checked to exist in Rel-17. The owner reviewed it on 2026-12-16: 36 pairs were checked row by row and accepted as they are, and the other 22 were read over without objection. The gold clauses are the preferred answer: other clauses in the top 3 may be acceptable, but the gold ones fit best. So the evaluation also reports how often a gold clause is ranked first.
 
 | Measure (Rel-17) | Before (0.10.0 search) | After |
 |---|---|---|
-| Gold clause in the top 3 | 19 of 58 (33%), flat list | 55 of 58 (95%), top 3 of its perspective |
+| Gold clause in the top 3 | 19 of 58 (33%), flat list | 55 of 58 (95%) in 0.11.0, 58 of 58 in 0.11.1, top 3 of its perspective |
 | Gold clause in the top 10 | 32 of 58 (55%) | — |
 | 2G/3G-era specs among the hits | 10 | 0 |
 
-The three misses: for "authentication", TS 33.501 Annex U ranks above §6.1 (security) and the `Nausf_UEAuthentication` service is not split into words (service APIs); for "IMS registration", TS 23.228 §5.2 ranks above the gold §5.2.2 flows (procedures).
+The three misses of 0.11.0, fixed in 0.11.1 (below): for "authentication", TS 33.501 Annex U ranks above §6.1 (security) and the `Nausf_UEAuthentication` service is not split into words (service APIs); for "IMS registration", TS 23.228 §5.2 ranks above the gold §5.2.2 flows (procedures).
 
-The gold answers were drafted together with the rules, so these scores are in-sample. They become a real measure once the owner has reviewed the gold answers and added held-out topics.
+A gold clause is ranked first for 48 of the 58 pairs (83%) in 0.11.0 and 50 (86%) in 0.11.1; for the 36 pairs checked row by row, 27 and 29. The owner confirmed that the three misses above are search errors, not gold errors.
+
+The gold answers were drafted together with the rules, so these scores are still in-sample. Held-out topics, written before the rules are tuned on them, would make them a real measure.
 
 **Speed.** In the browser, a warm search takes 35–62 ms (37–43 ms for the same queries in 0.10.0); the first search of a session takes about 280 ms (206 ms) because it also builds the index of ASN.1 names. MCP p95 latency is about 70 ms, under the 100 ms target.
+
+## 0.11.1: ranking fixes after the review
+
+Three changes, each a setting in `data/perspectives.json` that the page module and the Python port read alike:
+
+- **`demote`:** title patterns whose weight is added in every perspective. One entry: titles starting "(informative)" lose 3 points. In TS 33.501 the informative Annexes U and B had titles a little closer to "authentication" than §6.1 "Primary authentication and key agreement"; now §6.1 leads.
+- **`serviceName`:** SBI service names in clause titles (`N` + NF name + `_` + camel-case words) are split into words, so `Nausf_UEAuthentication` reads "ausf ue authentication". A title whose service name holds every query word scores 28 plus 4 times the share of the name's words the query covers. Only clauses in Service APIs are indexed this way. Without that limit, TS 33.501 §14 (the AUSF services seen from security) took the Security group. A title-length term was tried and dropped, as it put the short OpenAPI annex titles ("… API") first.
+- **`systemNames` and `systemNamePenalty`:** query words that only name a system ("ims", "5g", "eps") count as matched in that system's specs. "IMS registration" then also finds "Registration flows" in TS 23.228. Such a hit is scored as a match of every query word but not of the phrase: no phrase or exact-title bonus, 3 points below. With a smaller penalty (1), a bare "Registration" title of TS 24.229 outranked "Initial registration using IMS AKA" and pushed the gold §5.1.1 out of Protocol behaviour.
+
+Effect on the 20 evaluation topics (Rel-17): 152 of the 160 perspective groups are unchanged. Of the 8 that changed, besides the three fixes: informative annexes left NG setup (Architecture) and URSP (Architecture, Policy and charging); "PDU session" Service APIs now starts with `Nsmf_PDUSession Service` (TS 29.502 §5.2); "SMS over NAS" Procedures has a different third hit. These fixes were made for misses of this evaluation set, so its scores stay in-sample.
+
+Speed is unchanged: in the browser, warm searches take 29–69 ms and the first search of a session 229–278 ms (200–282 ms for 0.11.0 in the same run). The service-name index is built on the first search; it tests the name pattern before the perspective rules, so only the 682 Rel-19 titles that name a service are classified.
 
 ## Limits
 

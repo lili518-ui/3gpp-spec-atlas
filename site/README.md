@@ -2,7 +2,7 @@
 
 An offline, single-file HTML index of 3GPP specifications. Eight linked architecture maps (5G Core, RAN, Non-3GPP, EPS, IMS, CS & GPRS, NTN, App enablement) show how functions, reference points and specifications relate, and every link opens the online ETSI PDF of the chosen release at the exact page of a clause.
 
-Version 0.11.0 lists all 1,381 TS of the 21 to 38 series that 3GPP publishes in Rel-15 to Rel-19.
+Version 0.11.1 lists all 1,381 TS of the 21 to 38 series that 3GPP publishes in Rel-15 to Rel-19.
 - **Specs on the maps:** 332 of them are tied into the maps, with 137 functions and 276 reference points. They have a clause index in every release; only TS 25.331 Rel-19 is missing.
 - **NTN:** the satellite map shows:
   - transparent and regenerative payloads, and the NTN Gateway with its connections to the gNB and eNB on the ground;

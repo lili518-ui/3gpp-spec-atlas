@@ -79,6 +79,58 @@ var AtlasPerspective = (() => {
       return sys == null ? 0 : sys === system ? P.systemAdjust.match : P.systemAdjust.other;
     }
 
+    // Weight added in every perspective for titles such as informative annexes.
+    const demotes = (P.demote || []).map((d) => ({ title: rx(d.title, 'i'), w: d.weight || 0 }));
+    const demotion = (t) => demotes.reduce((a, d) => a + (d.title.test(t || '') ? d.w : 0), 0);
+
+    // The query without the words that only name its system ("IMS registration" in IMS specs is
+    // "registration"), or null when it has none of them or nothing else.
+    function systemFree(q, system) {
+      const names = new Set(((P.systemNames || {})[system] || []).map((w) => textOf(w).trim()));
+      const toks = textOf(q).trim().split(' ').filter(Boolean);
+      const rest = toks.filter((t) => !names.has(t));
+      return rest.length && rest.length < toks.length ? rest : null;
+    }
+    // The score of a title hit of that shorter query, sc: a match of every query word but not of the
+    // phrase, so the phrase and exact-title bonuses go, the dropped words count, less systemNamePenalty.
+    function systemFreeScore(sc, title, sf, q) {
+      const x = textOf(title), p = sf.join(' ');
+      const n = textOf(q).trim().split(' ').filter(Boolean).length;
+      if (x.includes(' ' + p)) sc -= 8;
+      if (x.trim() === p) sc -= 8;
+      return sc + 10 * (n - sf.length) - (P.systemNamePenalty || 0);
+    }
+
+    // SBI service names in a clause title, each as its words: Nausf_UEAuthentication_Authenticate is
+    // ausf, ue, authentication, authenticate. Null when the title names no service or the clause is
+    // not in one of serviceName's perspectives.
+    const svc = P.serviceName ? rx(P.serviceName.pattern, 'g') : null;
+    function serviceWords(s, n, t) {
+      if (!svc || !String(t || '').includes('_')) return null;
+      const found = [...String(t).matchAll(svc)];
+      if (!found.length) return null;
+      const r = classify(s, n, t, '');
+      if (!r || !(P.serviceName.perspectives || []).includes(r.p)) return null;
+      const out = [];
+      for (const m of found) {
+        const [nf, ...parts] = m[0].split('_');
+        const words = [nf.slice(1), ...parts.flatMap((x) => x.match(/[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+/g) || [])];
+        out.push(textOf(words.join(' ')).trim().split(' ').filter(Boolean));
+      }
+      return out.length ? out : null;
+    }
+    // A title whose service name holds every query word: base, plus span times the share of the
+    // name's words that the query covers.
+    function serviceScore(names, q) {
+      const toks = [...new Set(textOf(q).trim().split(' ').filter(Boolean))];
+      if (!names || !toks.length) return 0;
+      let best = 0;
+      for (const w of names) {
+        if (toks.every((x) => w.includes(x))) best = Math.max(best, P.serviceName.base + P.serviceName.span * Math.min(1, toks.length / w.length));
+      }
+      return best;
+    }
+
     // Candidates: { s, n, t, p, up, sc, via } with via 'title', 'text' or 'name'. Each perspective keeps
     // its best few hits; clauses of one spec with the same title count once, with the others in dup.
     function rank(cands, system, opts = {}) {
@@ -89,7 +141,7 @@ var AtlasPerspective = (() => {
       for (const c of cands) {
         const r = classify(c.s, c.n, c.t, c.up);
         if (!r || (want && !want.has(r.p))) continue;
-        const score = c.sc + r.w + adjust(c.s, system);
+        const score = c.sc + r.w + adjust(c.s, system) + demotion(c.t);
         const g = groups.get(r.p) || new Map();
         groups.set(r.p, g);
         const key = `${c.s}|${normTitle(c.t)}`;
@@ -116,7 +168,7 @@ var AtlasPerspective = (() => {
       return out;
     }
 
-    return { specSystem, classify, detect, expand, rank, compact, normTitle };
+    return { specSystem, classify, detect, expand, rank, systemFree, systemFreeScore, serviceWords, serviceScore, demotion, compact, normTitle };
   }
 
   // Clause numbers compared part by part, numbers as numbers: 9.2.5 before 16.7.5, 5.2.2.2 before 5.2.2.12.

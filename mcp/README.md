@@ -180,7 +180,7 @@ eval/        where_defined, lexicon, misses, qxdm_vocab, perspectives (.yaml)
 tests/       unit tests, citation and perspective golden tests
 ```
 
-## Current results (Atlas 0.11.0, snapshot 2026-10-28)
+## Current results (Atlas 0.11.1, snapshot 2026-10-28)
 
 | Check | Target | Result |
 |---|---|---|
@@ -192,9 +192,11 @@ tests/       unit tests, citation and perspective golden tests
 | Lexicon top-1, 150 objects (57 real QXDM spellings) | ≥ 95% | 100% |
 | Out-of-scope, 30 queries | 100% honest | 100% |
 | Identifier guard | 100% | 100% |
-| Perspectives, 20 topics: gold clause in its perspective's top 3 | ≥ 80% | 95% (55/58; 33% top 3, 55% top 10 with the 0.1 flat search) |
+| Perspectives, 20 topics: gold clause in its perspective's top 3 | ≥ 80% | 100% (58/58; 33% top 3, 55% top 10 with the 0.1 flat search) |
+| Perspectives: gold clause ranked first (reported, not gated) | — | 86% (50/58) |
+| Perspectives, the 36 pairs the owner confirmed row by row | — | 36/36 top 3, 29/36 first |
 | Perspectives: 2G/3G-era hits for 5GS topics | 0 | 0 (10 with the 0.1 flat search) |
-| p95 latency (warm) | ≤ 100 ms | about 70 ms |
+| p95 latency (warm) | ≤ 100 ms | about 50 ms |
 | Cold start (open database) | ≤ 2 s | about 0.1 s |
 
 The eval gold answers were drafted by Claude and several lexicon rules were adjusted while

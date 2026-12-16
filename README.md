@@ -32,7 +32,7 @@ The page is built from the source in [`site/`](site/): the architecture maps and
 
 ## Version
 
-v0.11.0, 15 December 2026.
+v0.11.1, 16 December 2026.
 
 ## Author
 

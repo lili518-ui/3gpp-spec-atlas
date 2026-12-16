@@ -1,5 +1,5 @@
 {
-  "note": "Search perspectives, shared by the page (src/perspective.js) and the Atlas MCP (mcp/atlas_core/perspective.py). A clause takes the perspective of the first rule it matches; a rule without perspective drops the clause. Rule fields: ts (regex on the spec number), areas and groups (catalogue area and group ids), stage (Stage 1/2/3), clause (regex on the clause number, empty for unnumbered entries), up (regex on the enclosing clause of an unnumbered entry, such as an ASN.1 definition), title (regex, case ignored), weight (added to the score) and note (the reason given with a hit). Systems: a spec's system comes from the first specSystem rule it matches; a query's system from the first system whose phrases it contains, else defaultSystem. expand lists [phrase, replacement] pairs: a query that contains the phrase is also searched with the replacement, for clause titles that use another name (RRC setup is \"RRC connection establishment\").",
+  "note": "Search perspectives, shared by the page (src/perspective.js) and the Atlas MCP (mcp/atlas_core/perspective.py). A clause takes the perspective of the first rule it matches; a rule without perspective drops the clause. Rule fields: ts (regex on the spec number), areas and groups (catalogue area and group ids), stage (Stage 1/2/3), clause (regex on the clause number, empty for unnumbered entries), up (regex on the enclosing clause of an unnumbered entry, such as an ASN.1 definition), title (regex, case ignored), weight (added to the score) and note (the reason given with a hit). Systems: a spec's system comes from the first specSystem rule it matches; a query's system from the first system whose phrases it contains, else defaultSystem. expand lists [phrase, replacement] pairs: a query that contains the phrase is also searched with the replacement, for clause titles that use another name (RRC setup is \"RRC connection establishment\"). demote lists title patterns whose weight is added in every perspective (informative annexes). systemNames are query words that only name a system: in specs of that system they count as matched, so \"IMS registration\" also finds \"Registration flows\" in an IMS spec; such a hit scores as a match of every query word but not as a phrase, less systemNamePenalty. serviceName finds SBI service names in the titles of clauses in its perspectives and splits them into words (Nausf_UEAuthentication: ausf, ue, authentication); a title whose service name holds every query word scores base plus span times the share of its words that the query covers.",
   "perspectives": [
     { "id": "requirements", "label": "Requirements", "desc": "Stage 1 service requirements" },
     { "id": "definition", "label": "Definitions", "desc": "Definitions and abbreviations (clause 3)" },
@@ -100,6 +100,12 @@
     ["edrx", "extended drx"],
     ["extended drx", "edrx"]
   ],
+  "demote": [
+    { "title": "^\\(informative\\)", "weight": -3, "note": "informative annex: normative clauses on the same topic come first" }
+  ],
+  "systemNames": { "5GS": ["5gs", "5g"], "EPS": ["eps"], "IMS": ["ims"], "2G/3G": ["gsm", "umts"] },
+  "systemNamePenalty": 3,
+  "serviceName": { "pattern": "\\bN[a-z][a-z0-9]*_[A-Za-z0-9_]+", "base": 28, "span": 4, "perspectives": ["service_api"] },
   "perPerspective": 3,
   "perSpecInPerspective": 2
 }

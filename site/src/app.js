@@ -1925,7 +1925,7 @@
   const CONCEPTS = VIEWS.flatMap((v) => (v.concepts || []).map((c) => ({ ...c, view: v.id, x: textOf(`${c.term} ${c.desc}`) })));
   // Search perspectives (src/perspective.js, rules in data/perspectives.json).
   const PERSP = D.persp ? AtlasPerspective.create(D.persp, (s) => ({ area: GROUP.get(SPEC[s]?.g)?.area, group: SPEC[s]?.g, stage: SPEC[s]?.st }), textOf) : null;
-  const nameIdx = {};
+  const nameIdx = {}, svcIdx = {};
   // Unnumbered entries (ASN.1 definitions) of a release, with the numbered clause that encloses each, as entryInfo() finds it.
   function nameIndex(r) {
     if (nameIdx[r]) return nameIdx[r];
@@ -1964,12 +1964,33 @@
     const known = new Set(vs.map((v) => v.join(' ')));
     const vx = [...vs, ...PERSP.expand(q).map(tokens).filter((v) => v.length && !known.has(v.join(' ')) && known.add(v.join(' ')))];
     for (const h of titleHits(clauseIndex(r), vx).slice(0, 400)) add({ s: h.s, n: h.n, t: h.t, p: h.p, up: '', sc: h.sc, via: 'title' });
+    // A word that only names the system counts as matched in that system's specs.
+    const sf = det.system !== 'any' ? PERSP.systemFree(q, det.system) : null;
+    if (sf) {
+      for (const h of titleHits(clauseIndex(r), [sf]).filter((h) => PERSP.specSystem(h.s) === det.system).slice(0, 200)) {
+        add({ s: h.s, n: h.n, t: h.t, p: h.p, up: '', sc: PERSP.systemFreeScore(h.sc, h.t, sf, q), via: 'title' });
+      }
+    }
     for (const h of (ft.all || []).slice(0, 400)) add({ s: h.s, n: h.n, t: h.t, p: h.p, up: h.in || '', sc: h.sc, via: 'text' });
     for (const e of nameIndex(r)) {
       const sc = AtlasPerspective.nameScore(e.t, q);
       if (sc > 0) add({ s: e.s, n: '', t: e.t, p: e.p, up: e.up, sc, via: 'name' });
     }
+    for (const e of serviceIndex(r)) {
+      const sc = PERSP.serviceScore(e.w, q);
+      if (sc > 0) add({ s: e.s, n: e.n, t: e.t, p: e.p, up: '', sc, via: 'name' });
+    }
     return { det, groups: PERSP.rank(cands, det.system) };
+  }
+  // Numbered clauses whose title names an SBI service (Nausf_UEAuthentication), with its words.
+  function serviceIndex(r) {
+    if (svcIdx[r]) return svcIdx[r];
+    const list = [];
+    for (const c of clauseIndex(r).list) {
+      const w = PERSP.serviceWords(c.s, c.n, c.t);
+      if (w) list.push({ s: c.s, n: c.n, t: c.t, p: c.p, w });
+    }
+    return (svcIdx[r] = list);
   }
 
   function variants(q) {

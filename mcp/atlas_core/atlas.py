@@ -94,6 +94,7 @@ class Atlas:
         self._ft = None
         self._title_ix: dict[int, dict] = {}
         self._name_ix: dict[int, list[tuple]] = {}
+        self._svc_ix: dict[int, list[tuple]] = {}
         # Search perspectives, from the page data (pages from 0.11.0 on); None for an older page.
         self.persp: Perspectives | None = None
         row = q("SELECT data FROM blob WHERE name = 'persp'").fetchone()
@@ -613,6 +614,17 @@ class Atlas:
             self._name_ix[rel] = out
         return self._name_ix[rel]
 
+    def _service_index(self, rel: int) -> list[tuple]:
+        """Numbered clauses whose title names an SBI service (Nausf_UEAuthentication), with its words, as the page lists them."""
+        if rel not in self._svc_ix:
+            out = []
+            for ts, idx, clause, title, page, _d, _x in self._title_index(rel)["items"]:
+                w = self.persp.service_words(ts, clause, title)
+                if w:
+                    out.append((ts, idx, clause, title, page, w))
+            self._svc_ix[rel] = out
+        return self._svc_ix[rel]
+
     def explore(self, topic: str, release: int | None = None, system: str | None = "auto",
                 perspectives: list[str] | None = None, per_perspective: int = 3) -> dict:
         """One topic from several angles: the best clauses per perspective (architecture, procedures,
@@ -654,6 +666,15 @@ class Atlas:
         for k, sc in self._title_hits(rel, vs)[:400]:
             ts, idx, clause, title, page, _d, _x = ix["items"][k]
             add({"s": ts, "n": clause, "t": title, "p": page, "up": "", "sc": sc, "via": "title", "idx": idx})
+        det = self.persp.detect(topic, choice)
+        # A word that only names the system counts as matched in that system's specs.
+        sf = self.persp.system_free(topic, det["system"]) if det["system"] != "any" else None
+        if sf:
+            sys_hits = [(k, sc) for k, sc in self._title_hits(rel, [sf]) if self.persp.spec_system(ix["items"][k][0]) == det["system"]]
+            for k, sc in sys_hits[:200]:
+                ts, idx, clause, title, page, _d, _x = ix["items"][k]
+                add({"s": ts, "n": clause, "t": title, "p": page, "up": "", "sc": self.persp.system_free_score(sc, title, sf, topic),
+                     "via": "title", "idx": idx})
         hits, text_info = self._text_hits(topic, rel)
         for h in hits[:400]:
             ent = self._entries(h["ts"])
@@ -665,7 +686,10 @@ class Atlas:
             sc = name_score(title, topic)
             if sc > 0:
                 add({"s": ts, "n": "", "t": title, "p": page, "up": up, "sc": sc, "via": "name", "idx": idx})
-        det = self.persp.detect(topic, choice)
+        for ts, idx, clause, title, page, words in self._service_index(rel):
+            sc = self.persp.service_score(words, topic)
+            if sc > 0:
+                add({"s": ts, "n": clause, "t": title, "p": page, "up": "", "sc": sc, "via": "name", "idx": idx})
         groups = self.persp.rank(cands, det["system"], per=per, perspectives=perspectives)
         results = []
         for g in groups:
