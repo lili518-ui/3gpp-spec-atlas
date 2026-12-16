@@ -111,6 +111,38 @@ def test_search_clauses(atlas):
     assert len(r["results"]) <= MAX_RESULTS and {x["ts"] for x in r["results"]} == {"38.413"}
 
 
+def test_search_clauses_system(atlas):
+    # "registration" means 5GS registration by default: no 2G/3G or IMS-only spec in the top 5.
+    r = _ok(atlas.search_clauses("registration", 17, limit=5))
+    assert r["system"] == {"system": "5GS", "detected": True, "from": []}
+    assert all(atlas.persp.spec_system(x["ts"]) in ("5GS", None) for x in r["results"])
+    # Same-titled clauses of one spec are listed once.
+    r = _ok(atlas.search_clauses("PDU session establishment", 17, limit=15))
+    keys = [(x["ts"], (x["title"] or "").lower()) for x in r["results"]]
+    assert len(keys) == len(set(keys))
+    r = _ok(atlas.search_clauses("attach", 17, limit=5))
+    assert r["system"]["system"] == "EPS" and r["system"]["from"] == ["attach"]
+    assert atlas.search_clauses("registration", 17, system="LTE")["error"]["code"] == "invalid_system"
+
+
+def test_explore(atlas):
+    r = _ok(atlas.explore("PDU session", 17))
+    by = {g["perspective"]: g["hits"] for g in r["results"]}
+    assert {"architecture", "procedures", "protocol", "encoding"} <= set(by)
+    assert by["procedures"][0]["ts"] == "23.502" and by["protocol"][0]["ts"] == "24.501"
+    assert all({"citation", "match", "basis", "same_title_elsewhere"} <= set(h) for g in r["results"] for h in g["hits"])
+    assert r["system"]["system"] == "5GS" and "pdu session" in r["system"]["from"]
+    # ASN.1 definitions are found by name and cite their enclosing clause.
+    r = _ok(atlas.explore("RRC setup", 17, perspectives=["encoding"], per_perspective=5))
+    names = [h.get("definition") for h in r["results"][0]["hits"]]
+    assert "RRCSetup" in names
+    # Limits and errors.
+    assert atlas.explore("PDU session", 17, perspectives=["nope"])["error"]["code"] == "invalid_perspective"
+    assert atlas.explore("302720123456789")["error"]["code"] == "identifier_refused"
+    r = _ok(atlas.explore("handover", 17, system="any", per_perspective=9))
+    assert all(len(g["hits"]) <= 5 for g in r["results"]) and r["system"]["detected"] is False
+
+
 def test_lookup_protocol_decoder_spellings(atlas):
     r = _ok(atlas.lookup_protocol("auto", "UL_CCCH / RRC Setup Req", 17))["results"][0]
     assert (r["ts"], r["clause"], r["anchor_kind"]) == ("38.331", "6.2.2", "parent-of-unnumbered")

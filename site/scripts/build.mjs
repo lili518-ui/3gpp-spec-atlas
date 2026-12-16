@@ -33,6 +33,21 @@ const versionInfo = readJson(path.join(projectDir, 'version.json'));
 const catalogue = readJson(path.join(projectDir, 'data/specs.json'));
 const topology = readJson(path.join(projectDir, 'data/topology.json'));
 const maps = topology.maps.map((id) => readJson(path.join(projectDir, 'data/maps', `${id}.json`)));
+const perspectives = readJson(path.join(projectDir, 'data/perspectives.json'));
+// Search perspectives (src/perspective.js): every rule names a known perspective, and every pattern compiles.
+{
+  const ids = new Set(perspectives.perspectives.map((p) => p.id));
+  const bad = [];
+  for (const [k, r] of perspectives.rules.entries()) {
+    if (r.perspective && !ids.has(r.perspective)) bad.push(`rule ${k}: unknown perspective ${r.perspective}`);
+    for (const f of ['ts', 'clause', 'up', 'title']) {
+      try { if (r[f] != null) new RegExp(r[f]); } catch (e) { bad.push(`rule ${k}: ${f} ${e.message}`); }
+    }
+  }
+  for (const r of perspectives.specSystem) if (!perspectives.systems.includes(r.system)) bad.push(`specSystem: unknown system ${r.system}`);
+  if (!perspectives.systems.includes(perspectives.defaultSystem)) bad.push(`unknown defaultSystem ${perspectives.defaultSystem}`);
+  if (bad.length) throw new Error(`data/perspectives.json: ${bad.join('; ')}`);
+}
 const listings = readJson(path.join(workDir, 'cache/etsi/listings/versions.json'));
 const extractDir = path.join(workDir, 'cache/extracted');
 const extracts = fs.readdirSync(extractDir).filter((f) => f.endsWith('.json')).map((f) => readJson(path.join(extractDir, f)));
@@ -502,6 +517,7 @@ const data = {
   nfs,
   ifs,
   terms,
+  persp: (({ note, ...rest }) => rest)(perspectives),
 };
 
 // The data is stored gzipped and base64-encoded; the page unpacks it with DecompressionStream.
@@ -512,6 +528,7 @@ const html = src('template.html')
   .replace('/*__DATA__*/', () => packed)
   .replace('/*__CHANGES__*/', () => src('changes.js'))
   .replace('/*__FULLTEXT__*/', () => src('fulltext.js'))
+  .replace('/*__PERSPECTIVE__*/', () => src('perspective.js'))
   .replace('/*__APP__*/', () => src('app.js'));
 
 const outDir = release ? path.join(workDir, 'build') : path.join(workDir, 'build', 'dev');

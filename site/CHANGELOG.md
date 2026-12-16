@@ -2,6 +2,19 @@
 
 Each released version is a separate file in the build folder (`3gpp-atlas-v<version>.html`); earlier versions are never overwritten.
 
+## 0.11.0 · P2 · Search perspectives · 2026-12-15
+
+Search now also answers a query by perspective, the same way as the new `atlas_explore` tool of Atlas MCP 0.2.0. Nothing else changes: the maps, the inspector, cross-references and the other search sections are as in 0.10.0, and the page data only gains `persp`. See [docs/p2-search-perspectives.md](docs/p2-search-perspectives.md).
+- **By perspective:** a new block in the search palette, between Specifications and Clauses, with up to 3 clauses for each of 10 perspectives: requirements, definitions, architecture, procedures, protocol behaviour, messages and IEs, service APIs, policy and charging, security, management and testing.
+  - "PDU session" now gives TS 23.501 §5.6 under Architecture, TS 23.502 §4.11.1.5.4 and §4.3 under Procedures, TS 24.501 §4.18 and §6.2.2 under Protocol behaviour, and TS 24.501 §9.4 and §8.3 under Messages and IEs, instead of a flat list headed by TS 23.008.
+  - Same-titled clauses of one spec are merged into one row ("1 more with this title").
+  - ASN.1 definitions are found by name: "RRC setup" lists `RRCSetup` and `RRCSetupRequest` of TS 38.331 under Messages and IEs.
+- **System menu:** Auto, 5GS, EPS, IMS, 2G/3G or Any system. Auto reads the system from the query ("attach" is EPS, "SIP" is IMS) and else uses 5GS. Clauses of other systems are ranked lower, not removed.
+- **One rule file:** `data/perspectives.json`, checked by the build and shared with the MCP.
+- **Accuracy:** on 20 topics (58 topic-perspective pairs) the gold clause is in the top 3 of its perspective for 55 (95%); the old flat list had it in the top 3 for 19 and in the top 10 for 32. No 2G/3G-era spec appears for 5GS topics (10 before).
+- **Figures:** warm searches take 35–62 ms (37–43 ms for 0.10.0); the first search of a session about 280 ms (206 ms), as it also builds the index of ASN.1 names.
+- **Checks:** 190 functional checks (was 179), including the perspective block, the system menu, and exact names ("AMF", "N4") still listed first.
+
 ## 0.10.0 · P2 · App enablement map and citations · 2026-11-06
 
 Two additions prompted by feedback on the LinkedIn post. Neither changes an existing map, function, reference point or cross-reference.

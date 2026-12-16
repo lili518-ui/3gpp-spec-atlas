@@ -1,4 +1,4 @@
-"""Atlas MCP server: eleven read-only tools over the 3GPP Spec Atlas, over stdio or streamable HTTP.
+"""Atlas MCP server: twelve read-only tools over the 3GPP Spec Atlas, over stdio or streamable HTTP.
 
 Local (stdio):  atlas-mcp                      register: claude mcp add atlas -- atlas-mcp
 Remote (HTTP):  atlas-mcp --http [--port N]    serves POST /mcp (stateless, JSON responses),
@@ -25,7 +25,9 @@ INSTRUCTIONS = (
     "No spec text is returned: open the pdf_url to read the clause. "
     f"When release is omitted it defaults to Rel-{DEFAULT_RELEASE} and the result says release_defaulted. "
     "Status is ok, ambiguous (candidates listed, none picked), not_found (closest candidates, no anchor) or error. "
-    "Quote the citation field as given; never invent clause numbers. Send protocol vocabulary only, never identifiers."
+    "Quote the citation field as given; never invent clause numbers. Send protocol vocabulary only, never identifiers. "
+    "For a topic seen from several angles (architecture, procedures, protocol behaviour, messages and IEs, "
+    "service APIs ...), use atlas_explore; for one defining clause, atlas_where_defined."
 )
 
 atlas = Atlas()
@@ -72,10 +74,23 @@ def atlas_spec(ts: str) -> dict[str, Any]:
 @server.tool(annotations=RO)
 @_serial
 def atlas_search_clauses(query: str, release: int | None = None, series: str | None = None,
-                         specs: list[str] | None = None, limit: int = 10) -> dict[str, Any]:
+                         specs: list[str] | None = None, limit: int = 10, system: str = "auto") -> dict[str, Any]:
     """Find clauses by title words, then by words in clause text (332 specs indexed). Optional filters:
-    series ('24'), specs (['24.501']). limit is at most 25. Each hit carries a citation."""
-    return atlas.search_clauses(query, release, series, specs, limit)
+    series ('24'), specs (['24.501']). limit is at most 25. system: auto (from the query, else 5GS), 5GS, EPS,
+    IMS, 2G/3G or any; clauses of other systems rank lower. Each hit carries a citation."""
+    return atlas.search_clauses(query, release, series, specs, limit, system)
+
+
+@server.tool(annotations=RO)
+@_serial
+def atlas_explore(topic: str, release: int | None = None, system: str = "auto",
+                  perspectives: list[str] | None = None, per_perspective: int = 3) -> dict[str, Any]:
+    """One topic (PDU session, registration, RRC setup ...) from several angles: the best clauses per
+    perspective - requirements, definition, architecture, procedures, protocol, encoding (messages and IEs),
+    service_api, policy_charging, security, management_test. system: auto (from the topic, else 5GS), 5GS, EPS,
+    IMS, 2G/3G or any. perspectives limits the list; per_perspective is at most 5. Each hit carries a citation,
+    the match (title, text or name), the basis of its perspective and how many same-titled clauses it stands for."""
+    return atlas.explore(topic, release, system, perspectives, per_perspective)
 
 
 @server.tool(annotations=RO)
@@ -144,7 +159,7 @@ async def info(request):  # noqa: ARG001 - Starlette signature
     return JSONResponse({"service": "3GPP Spec Atlas MCP", "version": atlas.version, "snapshot": atlas.snapshot,
                          "server_version": __version__, "commit": os.environ.get("ATLAS_COMMIT", "unknown"),
                          "profile": atlas.profile, "mcp_endpoint": "/mcp", "transport": "streamable-http",
-                         "tools": 11, "default_release": DEFAULT_RELEASE,
+                         "tools": 12, "default_release": DEFAULT_RELEASE,
                          "note": "Locations and citations only; no specification text is returned."})
 
 

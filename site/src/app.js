@@ -1923,6 +1923,54 @@
   const ifText = new Map(D.ifs.map((i) => [i.id, textOf(`${i.id} ${i.desc} ${i.protocol || ''} ${i.links.flat().join(' ')}`)]));
   const specText = new Map(specIds.map((s) => [s, textOf(`${s} ${SPEC[s].t}`)]));
   const CONCEPTS = VIEWS.flatMap((v) => (v.concepts || []).map((c) => ({ ...c, view: v.id, x: textOf(`${c.term} ${c.desc}`) })));
+  // Search perspectives (src/perspective.js, rules in data/perspectives.json).
+  const PERSP = D.persp ? AtlasPerspective.create(D.persp, (s) => ({ area: GROUP.get(SPEC[s]?.g)?.area, group: SPEC[s]?.g, stage: SPEC[s]?.st }), textOf) : null;
+  const nameIdx = {};
+  // Unnumbered entries (ASN.1 definitions) of a release, with the numbered clause that encloses each, as entryInfo() finds it.
+  function nameIndex(r) {
+    if (nameIdx[r]) return nameIdx[r];
+    const list = [];
+    for (const s of specIds) {
+      const z = D.toc[s];
+      const seq = z?.r[r];
+      if (!seq) continue;
+      const stack = [];
+      for (let j = 0, i = -1, p = 0; j < seq.length; j += 2) {
+        i += seq[j];
+        p += seq[j + 1];
+        const [n, t, d] = z.c[i];
+        while (stack.length && z.c[stack[stack.length - 1]][2] >= d) stack.pop();
+        if (!n) {
+          const a = [...stack].reverse().find((k) => z.c[k][0]);
+          if (a != null) list.push({ s, n: '', t, p, d, up: z.c[a][0], k: AtlasPerspective.compact(t) });
+        }
+        stack.push(i);
+      }
+    }
+    return (nameIdx[r] = list);
+  }
+  // Clause hits grouped by perspective: title matches, full-text matches and ASN.1 names, weighted
+  // towards the system the query is about.
+  function perspectiveSearch(q, r, vs, ft, choice) {
+    if (!PERSP) return null;
+    const det = PERSP.detect(q, choice);
+    // One candidate per entry: the strongest of its title, text and name matches.
+    const cands = [], seen = new Map();
+    const add = (c) => {
+      const key = `${c.s}|${c.n}|${c.t}`;
+      const e = seen.get(key);
+      if (!e) { seen.set(key, c); cands.push(c); } else if (c.sc > e.sc) Object.assign(e, { sc: c.sc, via: c.via, up: c.up || e.up });
+    };
+    const known = new Set(vs.map((v) => v.join(' ')));
+    const vx = [...vs, ...PERSP.expand(q).map(tokens).filter((v) => v.length && !known.has(v.join(' ')) && known.add(v.join(' ')))];
+    for (const h of titleHits(clauseIndex(r), vx).slice(0, 400)) add({ s: h.s, n: h.n, t: h.t, p: h.p, up: '', sc: h.sc, via: 'title' });
+    for (const h of (ft.all || []).slice(0, 400)) add({ s: h.s, n: h.n, t: h.t, p: h.p, up: h.in || '', sc: h.sc, via: 'text' });
+    for (const e of nameIndex(r)) {
+      const sc = AtlasPerspective.nameScore(e.t, q);
+      if (sc > 0) add({ s: e.s, n: '', t: e.t, p: e.p, up: e.up, sc, via: 'name' });
+    }
+    return { det, groups: PERSP.rank(cands, det.system) };
+  }
 
   function variants(q) {
     const toks = tokens(q);
@@ -1950,7 +1998,7 @@
     const r = state.rel;
     const vs = variants(q);
     const toks = vs[0];
-    const res = { nfs: [], ifs: [], concepts: [], specs: [], clauses: [], terms: [], related: [], toks: [...new Set(vs.flat())] };
+    const res = { nfs: [], ifs: [], concepts: [], specs: [], clauses: [], terms: [], related: [], toks: [...new Set(vs.flat())], vs };
     if (!toks.length) return res;
     const ql = q.trim().toLowerCase();
     const all = (x) => vs.some((v) => v.every((t) => hasTok(x, t)));
@@ -2161,6 +2209,7 @@
       hits.push({ s, n, t, d, p: info.page[r].get(k), sc, c: n || (up != null ? D.toc[s].c[up][0] : ''), in: up != null ? D.toc[s].c[up][0] : '' });
     }
     hits.sort((a, b) => b.sc - a.sc || a.s.localeCompare(b.s));
+    res.all = hits;
     res.total = hits.length;
     res.specs = new Set(hits.map((h) => h.s)).size;
     const perSpec = {};
@@ -2184,6 +2233,13 @@
   const qInput = $('#q');
   let items = [];
   let active = 0;
+  // The system the perspective ranking leans towards: auto (from the query, else 5GS), a system, or any.
+  let searchSystem = 'auto';
+  const sysSelect = $('#paletteSys');
+  if (sysSelect && D.persp) {
+    sysSelect.innerHTML = [['auto', 'Auto'], ...D.persp.systems.map((s) => [s, s]), ['any', 'Any system']].map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
+    sysSelect.addEventListener('change', () => { searchSystem = sysSelect.value; runSearch(); qInput.focus(); });
+  } else if (sysSelect) sysSelect.hidden = true;
 
   function openPalette(text) {
     palette.hidden = false;
@@ -2254,10 +2310,21 @@
         `<div class="ttl"><b>${s}</b><span class="t">${highlight(SPEC[s].t, T)}</span></div><small>${esc(SPEC[s].st)}${SPEC[s].wg ? ' · ' + esc(SPEC[s].wg) : ''} · ${v ? 'v' + v.v : 'not in Rel-' + r}</small>`,
         v ? pgLink(s, r, 0, `v${v.v}`) : '');
     }));
+    const ft = textSearch(q, r);
+    // The same topic from several angles: architecture, procedures, protocol behaviour, messages and IEs ...
+    const ps = perspectiveSearch(q, r, res.vs, ft, searchSystem);
+    if (ps && ps.groups.length) {
+      const sysNote = `${esc(ps.det.system)}${ps.det.auto ? (ps.det.phrases.length ? ` from “${esc(ps.det.phrases[0])}”` : ' by default') : ''} · change it with the system menu above`;
+      html += `<div class="res-h">By perspective<small>${ps.det.system === 'any' ? 'all systems' : `weighted towards ${sysNote}`}</small></div>`;
+      for (const g of ps.groups) {
+        html += `<div class="res-sub">${esc(g.label)}</div>` + g.hits.map((h) => row({ go: { type: 'spec', id: h.s, c: h.n || h.up || undefined }, pdf: pdf(h.s, r, h.p) }, 'Pv', 'var(--d-policy)',
+          `<div class="ttl"><b>${h.s}</b><span class="t">${h.n ? `§${esc(h.n)} ` : h.up ? `§${esc(h.up)} › ` : ''}${highlight(h.t, T)}</span></div><small>${esc(h.note)} · ${esc(shortTitle(SPEC[h.s].t))}${h.dup ? ` · ${h.dup} more with this title` : ''}</small>`,
+          pgLink(h.s, r, h.p))).join('');
+      }
+    }
     section('Clauses', res.clauseTotal > res.clauses.length ? `${res.clauses.length} of ${fmt(res.clauseTotal)} · up to 4 per spec` : '', res.clauses.map((c) => row({ go: { type: 'spec', id: c.s, c: c.n }, pdf: pdf(c.s, r, c.p) }, '§', 'var(--r-out)',
       `<div class="ttl"><b>${c.s}</b><span class="t">§${esc(c.n)} ${highlight(c.t, T)}</span></div><small>${esc(shortTitle(SPEC[c.s].t))}</small>`,
       pgLink(c.s, r, c.p))));
-    const ft = textSearch(q, r);
     const titled = new Set(res.clauses.map((c) => `${c.s}|${c.n}`));
     const ftHits = ft.hits.filter((h) => !titled.has(`${h.s}|${h.n}`));
     const ftNote = [ft.total ? `${fmt(ft.total)} clauses in ${ft.specs} specs · up to 3 per spec` : '',

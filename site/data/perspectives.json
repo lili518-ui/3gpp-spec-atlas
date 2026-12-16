@@ -1,0 +1,105 @@
+{
+  "note": "Search perspectives, shared by the page (src/perspective.js) and the Atlas MCP (mcp/atlas_core/perspective.py). A clause takes the perspective of the first rule it matches; a rule without perspective drops the clause. Rule fields: ts (regex on the spec number), areas and groups (catalogue area and group ids), stage (Stage 1/2/3), clause (regex on the clause number, empty for unnumbered entries), up (regex on the enclosing clause of an unnumbered entry, such as an ASN.1 definition), title (regex, case ignored), weight (added to the score) and note (the reason given with a hit). Systems: a spec's system comes from the first specSystem rule it matches; a query's system from the first system whose phrases it contains, else defaultSystem. expand lists [phrase, replacement] pairs: a query that contains the phrase is also searched with the replacement, for clause titles that use another name (RRC setup is \"RRC connection establishment\").",
+  "perspectives": [
+    { "id": "requirements", "label": "Requirements", "desc": "Stage 1 service requirements" },
+    { "id": "definition", "label": "Definitions", "desc": "Definitions and abbreviations (clause 3)" },
+    { "id": "architecture", "label": "Architecture", "desc": "Stage 2 architecture and concepts" },
+    { "id": "procedures", "label": "Procedures", "desc": "Stage 2 procedures and signalling flows" },
+    { "id": "protocol", "label": "Protocol behaviour", "desc": "Stage 3 procedures of a protocol (NAS, RRC, NGAP, PFCP ...)" },
+    { "id": "encoding", "label": "Messages and IEs", "desc": "Message contents, information elements, ASN.1 and coding" },
+    { "id": "service_api", "label": "Service APIs", "desc": "Service-based interfaces and northbound APIs" },
+    { "id": "policy_charging", "label": "Policy and charging", "desc": "Policy control and charging" },
+    { "id": "security", "label": "Security", "desc": "Security architecture, procedures and lawful interception" },
+    { "id": "management_test", "label": "Management and testing", "desc": "Management, performance and conformance testing" }
+  ],
+  "systems": ["5GS", "EPS", "IMS", "2G/3G"],
+  "defaultSystem": "5GS",
+  "systemAdjust": { "match": 6, "other": -15 },
+  "queryPhrases": {
+    "5GS": ["5gs", "5gc", "5g", "nr", "pdu session", "qos flow", "amf", "smf", "upf", "gnb", "ng ran", "5gmm", "5gsm", "nssai", "s nssai", "n1", "n2", "n3", "n4", "pfcp", "ngap", "xnap", "redcap", "ntn", "ursp", "nwdaf", "nrf", "nef"],
+    "EPS": ["eps", "epc", "lte", "e utran", "enb", "mme", "sgw", "pgw", "pdn", "pdn connection", "bearer", "eps bearer", "attach", "emm", "esm", "s1ap", "x2ap", "tracking area update"],
+    "IMS": ["ims", "sip", "p cscf", "s cscf", "i cscf", "volte", "vonr", "mmtel", "sdp"],
+    "2G/3G": ["gsm", "gprs", "umts", "utran", "geran", "sgsn", "ggsn", "msc", "rnc", "routing area update", "pdp context", "ranap"]
+  },
+  "specSystem": [
+    { "groups": ["ngran", "xn", "f1e1", "nr-radio", "ntn-rf"], "system": "5GS" },
+    { "groups": ["eutran", "lte-radio"], "system": "EPS" },
+    { "groups": ["utran"], "system": "2G/3G" },
+    { "areas": ["5gs", "ntn", "sa6"], "system": "5GS" },
+    { "areas": ["eps"], "system": "EPS" },
+    { "areas": ["ims"], "system": "IMS" },
+    { "areas": ["cs"], "system": "2G/3G" },
+    { "areas": ["more"], "ts": "^(21|22|23|24|25|26|27|29|31)\\.0\\d\\d", "system": "2G/3G" },
+    { "areas": ["more"], "ts": "^38\\.", "system": "5GS" },
+    { "areas": ["more"], "ts": "^36\\.", "system": "EPS" },
+    { "areas": ["more"], "ts": "^25\\.", "system": "2G/3G" }
+  ],
+  "rules": [
+    { "clause": "^[12]$" },
+    { "clause": "^$", "up": "^$" },
+    { "clause": "^3(\\.\\d+)?$", "title": "definition|abbreviation|terms|symbols", "perspective": "definition", "note": "Definitions and abbreviations" },
+
+    { "ts": "^24\\.(501|301)$", "clause": "^(8|9)\\.", "perspective": "encoding", "weight": 3, "note": "NAS message and IE definitions" },
+    { "ts": "^24\\.008$", "clause": "^(9|10)\\.", "perspective": "encoding", "note": "2G/3G NAS message and IE definitions" },
+    { "ts": "^(38|36)\\.(413|423|473|463|483)$", "clause": "^9\\.", "perspective": "encoding", "weight": 2, "note": "Application protocol messages and IEs" },
+    { "ts": "^(38|36)\\.331$", "clause": "^6\\.", "perspective": "encoding", "weight": 2, "note": "RRC messages and IEs" },
+    { "ts": "^(38|36)\\.331$", "clause": "^$", "up": "^(6|7|11)\\.", "perspective": "encoding", "weight": 2, "note": "RRC ASN.1 definition" },
+    { "ts": "^29\\.244$", "clause": "^(7|8)\\.", "perspective": "encoding", "weight": 2, "note": "PFCP messages and IEs" },
+    { "ts": "^29\\.274$", "clause": "^(7|8)\\.", "perspective": "encoding", "weight": 1, "note": "GTPv2-C messages and IEs" },
+    { "ts": "^29\\.272$", "clause": "^7\\.[23]", "perspective": "encoding", "note": "Diameter commands and AVPs" },
+    { "ts": "^29\\.281$", "clause": "^5\\.", "perspective": "encoding", "note": "GTP-U header and messages" },
+    { "ts": "^(38|36)\\.32[1-3]$", "clause": "^6\\.", "perspective": "encoding", "note": "Layer 2 PDU formats" },
+
+    { "ts": "^24\\.(501|301)$", "clause": "^[4-7]\\.", "perspective": "protocol", "weight": 3, "note": "NAS procedures" },
+    { "ts": "^24\\.008$", "clause": "^[4-8]\\.", "perspective": "protocol", "note": "2G/3G NAS procedures" },
+    { "ts": "^(38|36)\\.331$", "clause": "^5\\.", "perspective": "protocol", "weight": 2, "note": "RRC procedures" },
+    { "ts": "^(38|36)\\.(413|423|473|463|483)$", "clause": "^8\\.", "perspective": "protocol", "weight": 2, "note": "Application protocol procedures" },
+    { "ts": "^29\\.244$", "clause": "^[5-6]\\.", "perspective": "protocol", "weight": 1, "note": "PFCP procedures" },
+    { "ts": "^(38|36)\\.304$", "perspective": "protocol", "weight": 2, "note": "Idle and inactive mode procedures" },
+    { "ts": "^24\\.229$", "perspective": "protocol", "weight": 1, "note": "IMS SIP procedures" },
+    { "ts": "^24\\.526$", "perspective": "protocol", "note": "UE policy procedures" },
+
+    { "ts": "^23\\.502$", "clause": "^4\\.", "perspective": "procedures", "weight": 4, "note": "5GS procedures" },
+    { "ts": "^23\\.401$", "clause": "^5\\.", "perspective": "procedures", "weight": 3, "note": "EPS procedures" },
+    { "ts": "^23\\.228$", "clause": "^5\\.", "perspective": "procedures", "weight": 2, "note": "IMS procedures" },
+    { "ts": "^38\\.300$", "clause": "^A(\\.|$)", "perspective": "procedures", "weight": 1, "note": "NR signalling flows" },
+
+    { "ts": "^23\\.501$", "perspective": "architecture", "weight": 4, "note": "5GS architecture" },
+    { "ts": "^(38|36)\\.300$", "perspective": "architecture", "weight": 2, "note": "Radio access overall description" },
+    { "ts": "^23\\.401$", "clause": "^4\\.", "perspective": "architecture", "weight": 2, "note": "EPS architecture" },
+    { "ts": "^23\\.228$", "clause": "^4\\.", "perspective": "architecture", "weight": 1, "note": "IMS architecture" },
+
+    { "stage": "Stage 2", "title": "\\b(procedures?|call flows?|signall?ing flows?|information flows?)\\b", "perspective": "procedures", "note": "Stage 2 procedure" },
+
+    { "ts": "^23\\.(503|203)$", "perspective": "policy_charging", "weight": 2, "note": "Policy and charging control" },
+    { "ts": "^29\\.21[2-5]$", "perspective": "policy_charging", "note": "EPS policy interfaces" },
+    { "ts": "^32\\.2\\d\\d$", "perspective": "policy_charging", "note": "Charging" },
+
+    { "ts": "^29\\.(5\\d\\d|222|122)$", "perspective": "service_api", "note": "Service-based API" },
+
+    { "ts": "^33\\.12[6-9]$", "perspective": "security", "weight": -10, "note": "Lawful interception" },
+    { "ts": "^3[35]\\.", "perspective": "security", "note": "Security" },
+
+    { "ts": "^(28|32|34)\\.", "perspective": "management_test", "note": "Management or conformance" },
+    { "ts": "^3[678]\\.5\\d\\d", "perspective": "management_test", "note": "Conformance testing" },
+
+    { "ts": "^22\\.", "perspective": "requirements", "note": "Stage 1 requirements" },
+    { "stage": "Stage 1", "perspective": "requirements", "note": "Stage 1 requirements" },
+
+    { "stage": "Stage 3", "title": "\\b(information elements?|message (contents|format|definitions?)|coding|encoding|asn\\.1|data types?)\\b", "perspective": "encoding", "note": "Stage 3 coding" },
+    { "stage": "Stage 2", "perspective": "architecture", "note": "Stage 2 description" },
+    { "stage": "Stage 3", "perspective": "protocol", "note": "Stage 3 specification" }
+  ],
+  "expand": [
+    ["pdu session", "session management"],
+    ["registration", "registration management"],
+    ["qos flow", "qos model"],
+    ["rrc setup", "rrc connection establishment"],
+    ["pfcp session", "n4 session"],
+    ["authentication", "primary authentication"],
+    ["edrx", "extended drx"],
+    ["extended drx", "edrx"]
+  ],
+  "perPerspective": 3,
+  "perSpecInPerspective": 2
+}

@@ -2,7 +2,7 @@
 
 An offline, single-file HTML index of 3GPP specifications. Eight linked architecture maps (5G Core, RAN, Non-3GPP, EPS, IMS, CS & GPRS, NTN, App enablement) show how functions, reference points and specifications relate, and every link opens the online ETSI PDF of the chosen release at the exact page of a clause.
 
-Version 0.10.0 lists all 1,381 TS of the 21 to 38 series that 3GPP publishes in Rel-15 to Rel-19.
+Version 0.11.0 lists all 1,381 TS of the 21 to 38 series that 3GPP publishes in Rel-15 to Rel-19.
 - **Specs on the maps:** 332 of them are tied into the maps, with 137 functions and 276 reference points. They have a clause index in every release; only TS 25.331 Rel-19 is missing.
 - **NTN:** the satellite map shows:
   - transparent and regenerative payloads, and the NTN Gateway with its connections to the gNB and eNB on the ground;
@@ -18,9 +18,9 @@ Version 0.10.0 lists all 1,381 TS of the 21 to 38 series that 3GPP publishes in 
 - **Citations:** a Copy button next to each defining clause copies a release-exact citation (spec, version, release, clause, title, page and link) for requirements and design reviews.
 - **Other TS:** the remaining 1,049 are grouped by series. They have a clause index in Rel-19, except 15 PDFs too large to fetch. Their earlier releases follow later.
 - **Canvas:** besides the maps, the canvas shows a reference-point matrix for each map, a 4G → 5G view of counterparts across generations, and the changes of each release down to the clauses of every spec.
-- **Search:** it covers the clause titles of every indexed TS and the clause texts of the 332 specs on the maps.
+- **Search:** it covers the clause titles of every indexed TS and the clause texts of the 332 specs on the maps. Results are also grouped by perspective (architecture, procedures, protocol behaviour, messages and IEs and six more) and weighted towards the system of the query (5GS by default, EPS, IMS or 2G/3G).
 
-See [CHANGELOG.md](CHANGELOG.md) for versions, [docs/p1-audit.md](docs/p1-audit.md) for the coverage audit, [docs/p2-clause-index.md](docs/p2-clause-index.md) for the release coverage, [docs/p2-matrix-evolution.md](docs/p2-matrix-evolution.md) for the matrix and 4G → 5G views, [docs/p2-release-changes.md](docs/p2-release-changes.md) for the release changes, [docs/p2-fulltext.md](docs/p2-fulltext.md) for full-text search, [docs/p2-ntn.md](docs/p2-ntn.md) for the NTN map, [docs/p2-app-enablement.md](docs/p2-app-enablement.md) for the App enablement map and citations, and [docs/p2-scope-ts21-38.md](docs/p2-scope-ts21-38.md) for what covering every TS of the 21 to 38 series would take.
+See [CHANGELOG.md](CHANGELOG.md) for versions, [docs/p1-audit.md](docs/p1-audit.md) for the coverage audit, [docs/p2-clause-index.md](docs/p2-clause-index.md) for the release coverage, [docs/p2-matrix-evolution.md](docs/p2-matrix-evolution.md) for the matrix and 4G → 5G views, [docs/p2-release-changes.md](docs/p2-release-changes.md) for the release changes, [docs/p2-fulltext.md](docs/p2-fulltext.md) for full-text search, [docs/p2-ntn.md](docs/p2-ntn.md) for the NTN map, [docs/p2-app-enablement.md](docs/p2-app-enablement.md) for the App enablement map and citations, [docs/p2-search-perspectives.md](docs/p2-search-perspectives.md) for search by perspective, and [docs/p2-scope-ts21-38.md](docs/p2-scope-ts21-38.md) for what covering every TS of the 21 to 38 series would take.
 
 ## Where things are
 

@@ -1,0 +1,2 @@
+# Keep LF line endings on every platform, so that pages built on Windows match those built in CI.
+* text=auto eol=lf

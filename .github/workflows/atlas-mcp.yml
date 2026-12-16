@@ -61,9 +61,12 @@ jobs:
                   async with ClientSession(r, w) as s:
                       await s.initialize()
                       tools = await s.list_tools()
-                      assert len(tools.tools) == 11, [t.name for t in tools.tools]
+                      assert len(tools.tools) == 12, [t.name for t in tools.tools]
                       res = await s.call_tool("atlas_where_defined", {"entity": "AMF", "release": 17})
                       assert res.structured_content["status"] == "ok", res
+                      ex = await s.call_tool("atlas_explore", {"topic": "PDU session", "release": 17})
+                      assert ex.structured_content["system"]["system"] == "5GS", ex
+                      assert {"architecture", "procedures", "protocol", "encoding"} <= {g["perspective"] for g in ex.structured_content["results"]}, ex
                       print("stdio OK:", res.structured_content["results"][0]["citation"])
 
           asyncio.run(main())
@@ -104,7 +107,9 @@ jobs:
                   async with ClientSession(st[0], st[1]) as s:
                       await s.initialize()
                       tools = await s.list_tools()
-                      assert len(tools.tools) == 11, [t.name for t in tools.tools]
+                      assert len(tools.tools) == 12, [t.name for t in tools.tools]
+                      r = await s.call_tool("atlas_explore", {"topic": "attach", "release": 17})
+                      assert r.structured_content["system"]["system"] == "EPS", r
                       r = await s.call_tool("atlas_lookup_protocol", {"protocol": "auto", "object": "UL_CCCH / RRC Setup Req"})
                       assert r.structured_content["results"][0]["clause"] == "6.2.2", r
                       r = await s.call_tool("atlas_where_defined", {"entity": "IMSI 302720123456789"})
